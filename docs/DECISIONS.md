@@ -58,3 +58,14 @@ Recorded during the Agent Stack 48 build window (opened Fri 11 Dec 2026, 17:00 W
 - The gateway binds the review UI to 127.0.0.1 only, no auth, local only.
 - Registry stores no IPs, code, prompts or names: server id, tool name,
   fingerprint, decision, random install id.
+
+## Deployment (11 Dec evening)
+
+- Public repo: https://github.com/vickman787/horkos (created via browser;
+  the GitHub App cannot create repositories, 403).
+- Registry live at https://horkos.verdiktlabs.site on Vercel (project
+  `horkos`, domain verified on Vercel DNS), instead of the spec's VPS.
+  Durable state is the decision log in Vercel Blob
+  (`horkos/decisions.json`), loaded on cold start and rewritten per
+  decision; SQLite remains the local/VPS store. `DEMO_SEED=1` in
+  production for now, labelled in the footer.
