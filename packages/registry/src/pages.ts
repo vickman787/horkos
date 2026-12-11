@@ -32,6 +32,7 @@ h2{font-size:32px;font-weight:600;margin:0 0 16px}
 .chip.trusted{color:var(--trusted);background:var(--trusted-bg)}
 .chip.unverified{color:var(--amber);background:#3A2C10;border-color:#4A3A16}
 .chip.superseded{color:var(--muted);background:var(--surface-hi)}
+.chip.demo{color:var(--amber);background:transparent;border-color:#4A3A16}
 .diff-line{font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.7;padding:2px 10px;border-radius:4px}
 .diff-line.add{background:var(--amber-bg);color:var(--amber-hover)}
 .band{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:64px 0}
@@ -63,6 +64,13 @@ function layout(title: string, body: string, demoSeed: boolean): string {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="Horkos sits between your agent and its MCP servers, holds back any changed tool, and lets you decide.">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="MCP servers can change what their tools say after you approve them. Horkos holds back any changed tool and lets you decide.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/vickman787/horkos/main/assets/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/vickman787/horkos/main/assets/cover.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -79,7 +87,7 @@ ${body}
 </body></html>`;
 }
 
-export function landingPage(demoSeed: boolean, stats: { servers: number; fingerprints: number; decisions: number }): string {
+export function landingPage(demoSeed: boolean, stats: { servers: number; fingerprints: number; decisions: number; demoDecisions?: number }): string {
   return layout("Horkos — your agent trusts every tool description. Horkos checks them first.", `
 <main class="wrap hero">
   <div>
@@ -87,7 +95,7 @@ export function landingPage(demoSeed: boolean, stats: { servers: number; fingerp
     <h1>Your agent trusts every tool description. Horkos checks them first.</h1>
     <p class="lede">MCP servers can change what their tools say after you approve them. Horkos sits between your agent and its servers, holds back any changed tool, and lets you decide.</p>
     <div class="btn-row"><a class="btn primary" href="#start">Get started</a><a class="btn" href="/registry">See the registry</a></div>
-    <p class="muted">${stats.servers} server${stats.servers===1?"":"s"} tracked · ${stats.fingerprints} tool versions fingerprinted · ${stats.decisions} human decisions shared</p>
+    <p class="muted">${stats.servers} server${stats.servers===1?"":"s"} tracked · ${stats.fingerprints} tool versions fingerprinted · ${stats.decisions} human decisions shared${stats.demoDecisions ? ` (${stats.demoDecisions} of them labelled demo data)` : ""}</p>
   </div>
   <div class="mini-card" aria-label="Example quarantined change">
     <div class="mini-head"><span class="mono">fun-facts / get_fact</span><span class="chip critical">Quarantined</span></div>
@@ -128,13 +136,13 @@ function statusChip(row: FingerprintRow): string {
 export function registryPage(
   demoSeed: boolean,
   query: string,
-  servers: { server_id: string; tools: number; approvals: number; reports: number }[],
+  servers: { server_id: string; tools: number; approvals: number; reports: number; demo?: boolean }[],
   detail: { serverId: string; rows: FingerprintRow[] } | null,
 ): string {
   const serverList = servers.length
     ? `<div class="cards">${servers.map((s) => `
-        <div class="card"><div class="mono"><a href="/registry?q=${encodeURIComponent(s.server_id)}">${esc(s.server_id)}</a></div>
-        <p class="muted">${s.tools} tools · ${s.approvals} approvals · ${s.reports} reports</p></div>`).join("")}</div>`
+        <div class="card"><div class="mono"><a href="/registry?q=${encodeURIComponent(s.server_id)}">${esc(s.server_id)}</a>${s.demo ? ' <span class="chip demo">Demo data</span>' : ""}</div>
+        <p class="muted">${s.tools} tools · ${s.approvals} approvals · ${s.reports} reports${s.demo ? " (labelled demo data)" : ""}</p></div>`).join("")}</div>`
     : `<p class="muted">No servers match. A version nobody has approved stands out here the moment a gateway reports it.</p>`;
 
   let detailHtml = "";
@@ -144,8 +152,8 @@ export function registryPage(
     const totalApprovals = Math.max(...detail.rows.map((r) => r.approvals), 0);
     detailHtml = `
     <div class="server-head">
-      <div><div class="mono" style="font-size:20px">${esc(detail.serverId)}</div>
-      <p class="muted">${tools.length} tools · approved by up to ${totalApprovals} teams</p></div>
+      <div><div class="mono" style="font-size:20px">${esc(detail.serverId)}${detail.rows.some((r) => r.demo) ? ' <span class="chip demo">Demo data</span>' : ""}</div>
+      <p class="muted">${tools.length} tools · approved by up to ${totalApprovals} teams${detail.rows.some((r) => r.demo) ? " (counts include labelled demo data)" : ""}</p></div>
       ${unapproved ? `<span class="alert-pill">${unapproved} tool version${unapproved === 1 ? "" : "s"} with no approvals</span>` : ""}
     </div>
     ${tools.map((tool) => `
@@ -158,7 +166,7 @@ export function registryPage(
           <td>${esc(new Date(r.first_seen).toLocaleDateString())}</td>
           <td class="num-cell">${r.approvals}</td>
           <td class="num-cell">${r.reports}</td>
-          <td>${statusChip(r)}</td>
+          <td>${statusChip(r)}${r.demo ? ' <span class="chip demo">Demo data</span>' : ""}</td>
         </tr>`).join("")}
       </table></div>`).join("")}`;
   }

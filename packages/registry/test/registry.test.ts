@@ -100,3 +100,28 @@ describe("audit regressions", () => {
     expect(html).not.toContain("</script><script>alert(1)");
   });
 });
+
+describe("demo data labelling", () => {
+  it("marks seed rows in API and pages", async () => {
+    const { app, db } = setup();
+    db.seedDemo();
+    const search = await (await app.request("/v1/search?q=fun-facts")).json();
+    expect(search.results[0].demo).toBe(true);
+    const server = await (await app.request("/v1/servers/fun-facts-mcp")).json();
+    expect(server.versions.every((v: { demo: boolean }) => v.demo)).toBe(true);
+    const landing = await (await app.request("/")).text();
+    expect(landing).toContain("labelled demo data");
+    const registry = await (await app.request("/registry?q=fun-facts-mcp")).text();
+    expect(registry).toContain("Demo data");
+  });
+});
+
+describe("fingerprint format validation", () => {
+  it("rejects malformed fingerprints with 400", async () => {
+    const { app } = setup();
+    expect((await app.request("/v1/fingerprints/sha256:0000")).status).toBe(400);
+    expect((await app.request("/v1/fingerprints/not-a-fingerprint")).status).toBe(400);
+    const ok = await app.request(`/v1/fingerprints/sha256:${"0".repeat(64)}`);
+    expect(ok.status).toBe(200);
+  });
+});

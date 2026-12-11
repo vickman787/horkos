@@ -9,6 +9,8 @@ export interface FingerprintRow {
   reports: number;
   first_seen: string;
   status: "flagged" | "trusted" | "superseded" | "unverified";
+  /** True when the counts include labelled demo seed rows. */
+  demo: boolean;
 }
 
 export interface RegistryStore {
@@ -18,8 +20,8 @@ export interface RegistryStore {
   }): { rateLimited: boolean } | Promise<{ rateLimited: boolean }>;
   fingerprint(fingerprint: string): FingerprintRow[];
   server(serverId: string): FingerprintRow[];
-  search(query: string): { server_id: string; tools: number; approvals: number; reports: number }[];
-  stats(): { servers: number; fingerprints: number; decisions: number };
+  search(query: string): { server_id: string; tools: number; approvals: number; reports: number; demo: boolean }[];
+  stats(): { servers: number; fingerprints: number; decisions: number; demoDecisions: number };
   seedDemo(): void;
 }
 
@@ -129,7 +131,8 @@ export class RegistryDb implements RegistryStore {
         `SELECT server_id, tool_name, fingerprint,
            SUM(decision='approved') AS approvals,
            SUM(decision='reported') AS reports,
-           MIN(created_at) AS first_seen
+           MIN(created_at) AS first_seen,
+           MAX(install_id LIKE 'demo-seed%') AS demo
          FROM decisions ${where}
          GROUP BY server_id, tool_name, fingerprint
          ORDER BY first_seen DESC`,
@@ -147,7 +150,7 @@ export class RegistryDb implements RegistryStore {
           )
           .all() as unknown as Omit<FingerprintRow, "status">[])
       : rows;
-    return rows.map((row) => ({ ...row, status: this.statusFor(row, all) }));
+    return rows.map((row) => ({ ...row, demo: Boolean(row.demo), status: this.statusFor(row, all) }));
   }
 
   fingerprint(fingerprint: string): FingerprintRow[] {
@@ -158,29 +161,32 @@ export class RegistryDb implements RegistryStore {
     return this.aggregate("WHERE server_id=?", [serverId]);
   }
 
-  search(query: string): { server_id: string; tools: number; approvals: number; reports: number }[] {
-    return this.db
+  search(query: string): { server_id: string; tools: number; approvals: number; reports: number; demo: boolean }[] {
+    const rows = this.db
       .prepare(
         `SELECT server_id, COUNT(DISTINCT tool_name) AS tools,
            SUM(decision='approved') AS approvals,
-           SUM(decision='reported') AS reports
+           SUM(decision='reported') AS reports,
+           MAX(install_id LIKE 'demo-seed%') AS demo
          FROM decisions WHERE server_id LIKE ? ESCAPE '\\'
          GROUP BY server_id ORDER BY approvals DESC LIMIT 25`,
       )
       .all(`%${query.replace(/[%_\\]/g, "\\$&")}%`) as unknown as {
-      server_id: string; tools: number; approvals: number; reports: number;
+      server_id: string; tools: number; approvals: number; reports: number; demo: number;
     }[];
+    return rows.map((row) => ({ ...row, demo: Boolean(row.demo) }));
   }
 
-  stats(): { servers: number; fingerprints: number; decisions: number } {
+  stats(): { servers: number; fingerprints: number; decisions: number; demoDecisions: number } {
     const row = this.db
       .prepare(
         `SELECT COUNT(DISTINCT server_id) AS servers,
            COUNT(DISTINCT fingerprint) AS fingerprints,
-           COUNT(*) AS decisions FROM decisions`,
+           COUNT(*) AS decisions,
+           SUM(install_id LIKE 'demo-seed%') AS demoDecisions FROM decisions`,
       )
-      .get() as { servers: number; fingerprints: number; decisions: number };
-    return row;
+      .get() as { servers: number; fingerprints: number; decisions: number; demoDecisions: number | null };
+    return { ...row, demoDecisions: row.demoDecisions ?? 0 };
   }
 
   seedDemo(): void {

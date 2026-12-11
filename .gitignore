@@ -9,3 +9,7 @@ horkos.config.json
 .demo-phase
 horkos.db
 horkos.lock.json
+
+# Demo video deliverables and raw footage stay local
+docs/video/
+docs/video.work/

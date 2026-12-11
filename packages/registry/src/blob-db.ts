@@ -98,10 +98,11 @@ export class BlobRegistryDb implements RegistryStore {
       if (!group) {
         group = {
           server_id: row.server_id, tool_name: row.tool_name, fingerprint: row.fingerprint,
-          approvals: 0, reports: 0, first_seen: row.created_at, status: "unverified",
+          approvals: 0, reports: 0, first_seen: row.created_at, status: "unverified", demo: false,
         };
         groups.set(key, group);
       }
+      if (row.install_id.startsWith("demo-seed")) group.demo = true;
       if (row.decision === "approved") group.approvals++;
       else group.reports++;
       if (row.created_at < group.first_seen) group.first_seen = row.created_at;
@@ -132,30 +133,32 @@ export class BlobRegistryDb implements RegistryStore {
     return this.aggregate((r) => r.server_id === serverId);
   }
 
-  search(query: string): { server_id: string; tools: number; approvals: number; reports: number }[] {
-    const byServer = new Map<string, { server_id: string; tools: Set<string>; approvals: number; reports: number }>();
+  search(query: string): { server_id: string; tools: number; approvals: number; reports: number; demo: boolean }[] {
+    const byServer = new Map<string, { server_id: string; tools: Set<string>; approvals: number; reports: number; demo: boolean }>();
     for (const row of this.rows) {
       if (!row.server_id.includes(query)) continue;
       let entry = byServer.get(row.server_id);
       if (!entry) {
-        entry = { server_id: row.server_id, tools: new Set(), approvals: 0, reports: 0 };
+        entry = { server_id: row.server_id, tools: new Set(), approvals: 0, reports: 0, demo: false };
         byServer.set(row.server_id, entry);
       }
+      if (row.install_id.startsWith("demo-seed")) entry.demo = true;
       entry.tools.add(row.tool_name);
       if (row.decision === "approved") entry.approvals++;
       else entry.reports++;
     }
     return [...byServer.values()]
-      .map((e) => ({ server_id: e.server_id, tools: e.tools.size, approvals: e.approvals, reports: e.reports }))
+      .map((e) => ({ server_id: e.server_id, tools: e.tools.size, approvals: e.approvals, reports: e.reports, demo: e.demo }))
       .sort((a, b) => b.approvals - a.approvals)
       .slice(0, 25);
   }
 
-  stats(): { servers: number; fingerprints: number; decisions: number } {
+  stats(): { servers: number; fingerprints: number; decisions: number; demoDecisions: number } {
     return {
       servers: new Set(this.rows.map((r) => r.server_id)).size,
       fingerprints: new Set(this.rows.map((r) => r.fingerprint)).size,
       decisions: this.rows.length,
+      demoDecisions: this.rows.filter((r) => r.install_id.startsWith("demo-seed")).length,
     };
   }
 }
