@@ -48,7 +48,7 @@ Aggregating stdio proxy (low-level MCP SDK Server/Client), canonical-JSON
 SHA-256 fingerprints, detection rules as signals, SQLite quarantine store,
 SSE review UI bound to localhost, Hono + SQLite registry with public pages
 and API. Gateways share only server id, tool name, fingerprint, decision
-and a random install id. 22 tests, including an end-to-end rug pull.
+and a random install id. 25 tests, including an end-to-end rug pull.
 Details in docs/ARCHITECTURE.md and docs/DECISIONS.md in the repo.
 
 ## Honest limitations to state

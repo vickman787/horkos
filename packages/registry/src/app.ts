@@ -51,11 +51,15 @@ export function createRegistryApp(db: RegistryStore, demoSeed = false): Hono {
   });
 
   app.post("/v1/decisions", async (c) => {
-    const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
-    const server_id = String(body?.server_id ?? "").slice(0, 200);
-    const tool_name = String(body?.tool_name ?? "").slice(0, 200);
-    const fingerprint = String(body?.fingerprint ?? "");
-    const install_id = String(body?.install_id ?? "").slice(0, 100);
+    const raw = await c.req.text();
+    if (raw.length > 4096) return c.json({ error: "body too large" }, 413);
+    let body: Record<string, unknown> | null = null;
+    try { body = JSON.parse(raw) as Record<string, unknown>; } catch { /* handled below */ }
+    const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+    const server_id = str(body?.server_id, 200);
+    const tool_name = str(body?.tool_name, 200);
+    const fingerprint = str(body?.fingerprint, 80);
+    const install_id = str(body?.install_id, 100);
     const decision = body?.decision;
     if (
       !server_id || !tool_name || !install_id ||
@@ -92,7 +96,7 @@ export function createRegistryApp(db: RegistryStore, demoSeed = false): Hono {
 
   // Enrichment from the Wellknown index: is this server known, and is it alive?
   app.get("/v1/wellknown/search", async (c) => {
-    const q = (c.req.query("q") ?? "").trim();
+    const q = (c.req.query("q") ?? "").trim().slice(0, 100);
     if (!q) return c.json({ error: "q is required" }, 400);
     try {
       return c.json({ source: "wellknown.network", results: await wellknownSearch(q) });

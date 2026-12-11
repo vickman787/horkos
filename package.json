@@ -2,7 +2,7 @@
   "name": "@verdiktlabs/horkos",
   "version": "0.1.0",
   "private": true,
-  "description": "Horkos — the MCP gateway that holds changed tools for human review",
+  "description": "Horkos \u2014 the MCP gateway that holds changed tools for human review",
   "type": "module",
   "license": "MIT",
   "workspaces": [
@@ -23,7 +23,6 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "tsx": "^4.23.15",
     "typescript": "^5.7.0",
     "vitest": "^5.1.2"
   },
@@ -31,6 +30,7 @@
     "@hono/node-server": "^2.1.11",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@vercel/blob": "^2.9.0",
-    "hono": "^5.0.1"
+    "hono": "^5.0.1",
+    "tsx": "^4.23.15"
   }
 }

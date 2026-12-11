@@ -29,8 +29,8 @@ export function loadConfig(path: string): HorkosConfig {
   const dir = dirname(abs);
   return {
     servers: raw.servers ?? {},
-    registry: raw.registry ?? "https://horkos.verdiktlabs.site",
-    share: raw.share ?? true,
+    registry: (raw.registry ?? "https://horkos.verdiktlabs.site").replace(/\/+$/, ""),
+    share: typeof raw.share === "boolean" ? raw.share : true,
     ui_port: raw.ui_port ?? 7700,
     lockfile: resolve(dir, raw.lockfile ?? "horkos.lock.json"),
     db: resolve(dir, raw.db ?? "horkos.db"),

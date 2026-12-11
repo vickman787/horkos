@@ -92,3 +92,11 @@ describe("registry API", () => {
     expect(registry).toContain("Flagged");
   });
 });
+
+describe("audit regressions", () => {
+  it("registry page does not reflect script-breaking queries", async () => {
+    const { app } = setup();
+    const html = await (await app.request("/registry?q=%3C/script%3E%3Cscript%3Ealert(1)%3C/script%3E")).text();
+    expect(html).not.toContain("</script><script>alert(1)");
+  });
+});

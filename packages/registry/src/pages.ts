@@ -106,8 +106,9 @@ export function landingPage(demoSeed: boolean, stats: { servers: number; fingerp
 </div></section>
 <section class="wrap section" id="start">
   <h2>Start in two commands</h2>
-  <pre>npx @verdiktlabs/horkos init
-npx @verdiktlabs/horkos start   # review at localhost:7700</pre>
+  <pre>git clone https://github.com/vickman787/horkos && cd horkos && npm install
+npm run horkos -- init    # lock today's tools
+npm run horkos -- start   # review at localhost:7700</pre>
   <p class="muted">Init locks the tools your servers offer today, trust on first use, and says so. From then on, changes are held for review.</p>
 </section>
 <section class="wrap section" id="api">
@@ -180,14 +181,25 @@ export function registryPage(
   </div>
   <script>
     (function () {
-      var q = ${JSON.stringify(query)};
+      var q = ${JSON.stringify(query).replace(/</g, "\\u003c")};
       var box = document.getElementById("wellknown");
       if (!q || q.indexOf("sha256:") === 0) { box.innerHTML = '<p class="muted">Search for a server to see its Wellknown listing and observed status.</p>'; return; }
       fetch("/v1/wellknown/search?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (data) {
         if (!data.results || !data.results.length) { box.innerHTML = '<p class="muted">Not listed in the Wellknown index yet.</p>'; return; }
-        box.innerHTML = data.results.slice(0, 3).map(function (hit) {
-          return '<p><a href="' + hit.url + '">' + hit.handle + '</a> · ' + hit.status + (hit.statusReason ? ' · ' + hit.statusReason : '') + '</p>';
-        }).join("") + '<p class="muted">Observed by Wellknown. Fingerprints and approvals above are Horkos.</p>';
+        box.textContent = "";
+        data.results.slice(0, 3).forEach(function (hit) {
+          var p = document.createElement("p");
+          var a = document.createElement("a");
+          a.href = /^https:\/\//.test(hit.url || "") ? hit.url : "#";
+          a.textContent = hit.handle;
+          p.appendChild(a);
+          p.appendChild(document.createTextNode(" · " + hit.status + (hit.statusReason ? " · " + hit.statusReason : "")));
+          box.appendChild(p);
+        });
+        var note = document.createElement("p");
+        note.className = "muted";
+        note.textContent = "Observed by Wellknown. Fingerprints and approvals above are Horkos.";
+        box.appendChild(note);
       }).catch(function () { box.innerHTML = '<p class="muted">Wellknown lookup unavailable right now.</p>'; });
     })();
   </script>

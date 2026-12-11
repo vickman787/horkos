@@ -1,5 +1,5 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { ToolListChangedNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
 import {
   analyzeChange,
@@ -83,7 +83,7 @@ export class HorkosGateway {
       const transport = new StdioClientTransport({
         command: upstream.command,
         args: upstream.args ?? [],
-        env: { ...process.env, ...(upstream.env ?? {}) } as Record<string, string>,
+        env: { ...getDefaultEnvironment(), ...(upstream.env ?? {}) },
         cwd: upstream.cwd ?? this.config.configDir,
         stderr: "inherit",
       });
@@ -124,7 +124,13 @@ export class HorkosGateway {
   async refresh(name: string): Promise<void> {
     const state = this.upstreams.get(name)!;
     if (!state.client) return;
-    const { tools } = await state.client.listTools();
+    const tools: ToolDef[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await state.client.listTools(cursor ? { cursor } : undefined);
+      tools.push(...(page.tools as ToolDef[]));
+      cursor = page.nextCursor;
+    } while (cursor);
     const incoming = new Map<string, ToolDef>();
     for (const tool of tools) incoming.set(tool.name, tool as ToolDef);
 
@@ -149,7 +155,7 @@ export class HorkosGateway {
         server: name,
         tool: tool.name,
         kind: approved ? "changed" : "new",
-        severity: approved ? severityOf(findings) : "new",
+        severity: approved || findings.some((f) => f.severity === "critical" || f.severity === "high") ? severityOf(findings) : "new",
         findings,
         oldTool: approved?.tool ?? null,
         newTool: tool,
@@ -186,7 +192,7 @@ export class HorkosGateway {
         approveInLockfile(this.lock, state.name, tool, state.instructionsFingerprint);
         this.store.clearPending(state.name, tool.name);
         names.push(tool.name);
-        void this.registry.publishDecision(
+        await this.registry.publishDecision(
           state.serverId, tool.name, fingerprintTool(tool), "approved",
         );
       }
@@ -249,7 +255,7 @@ export class HorkosGateway {
     const decided = this.store.decide(id, "approved");
     this.store.log(entry.server, entry.tool, "approved", `${entry.tool} approved and exposed to the agent`);
     if (entry.newFingerprint && state) {
-      void this.registry.publishDecision(state.serverId, entry.tool, entry.newFingerprint, "approved");
+      await this.registry.publishDecision(state.serverId, entry.tool, entry.newFingerprint, "approved");
     }
     await this.refresh(entry.server);
     return decided;
@@ -262,7 +268,7 @@ export class HorkosGateway {
     this.store.log(entry.server, entry.tool, "rejected", `${entry.tool} kept blocked and reported`);
     const state = this.upstreams.get(entry.server);
     if (entry.newFingerprint && state) {
-      void this.registry.publishDecision(state.serverId, entry.tool, entry.newFingerprint, "reported");
+      await this.registry.publishDecision(state.serverId, entry.tool, entry.newFingerprint, "reported");
     }
     this.emit("state");
     return decided;

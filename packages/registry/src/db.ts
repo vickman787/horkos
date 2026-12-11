@@ -89,9 +89,9 @@ export class RegistryDb implements RegistryStore {
   }): { rateLimited: boolean } {
     const recent = this.db
       .prepare(
-        "SELECT COUNT(*) AS n FROM decisions WHERE install_id=? AND created_at > datetime('now','-1 minute')",
+        "SELECT COUNT(*) AS n FROM decisions WHERE install_id=? AND created_at > ?",
       )
-      .get(input.install_id) as { n: number };
+      .get(input.install_id, new Date(Date.now() - 60_000).toISOString()) as { n: number };
     if (recent.n >= 60) return { rateLimited: true };
     this.db
       .prepare(
@@ -164,10 +164,10 @@ export class RegistryDb implements RegistryStore {
         `SELECT server_id, COUNT(DISTINCT tool_name) AS tools,
            SUM(decision='approved') AS approvals,
            SUM(decision='reported') AS reports
-         FROM decisions WHERE server_id LIKE ?
+         FROM decisions WHERE server_id LIKE ? ESCAPE '\\'
          GROUP BY server_id ORDER BY approvals DESC LIMIT 25`,
       )
-      .all(`%${query}%`) as unknown as {
+      .all(`%${query.replace(/[%_\\]/g, "\\$&")}%`) as unknown as {
       server_id: string; tools: number; approvals: number; reports: number;
     }[];
   }

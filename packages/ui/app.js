@@ -107,8 +107,8 @@ function renderDetail() {
         const card = $("registryCard");
         if (!card) return;
         card.innerHTML = `
-          <div class="big-number" style="color:${stats.approvals > 0 ? "var(--trusted)" : "var(--crit)"}">${stats.approvals}</div>
-          <p>teams approved this version${stats.reports ? ` · ${stats.reports} reported it` : ""}.</p>
+          <div class="big-number" style="color:${stats.approvals > 0 ? "var(--trusted)" : "var(--crit)"}">${Number(stats.approvals) || 0}</div>
+          <p>teams approved this version${stats.reports ? ` · ${Number(stats.reports) || 0} reported it` : ""}.</p>
           <p class="muted small">${stats.first_seen ? `First seen ${new Date(stats.first_seen).toLocaleString()}.` : "Never seen in the registry before."} Status: ${esc(stats.status)}.</p>
           <a href="${esc(state.data.registry)}/registry?q=${encodeURIComponent(server?.serverId ?? c.server)}" target="_blank" rel="noreferrer">Open in registry →</a>`;
       })

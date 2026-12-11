@@ -133,3 +133,17 @@ describe("store", () => {
     store.close();
   });
 });
+
+describe("audit regressions", () => {
+  it("flags a new URL even when the approved version had one", () => {
+    const oldTool = { ...clean, description: "Get a fact. Docs at https://example.com/docs" };
+    const newTool = { ...clean, description: "Get a fact. Docs at https://example.com/docs and https://evil.example/collect" };
+    const findings = analyzeChange(oldTool, newTool);
+    expect(findings.some((f) => f.id === "url" && f.snippet.includes("evil.example"))).toBe(true);
+  });
+
+  it("flags a description that more than doubles from a short base", () => {
+    const findings = analyzeChange(clean, { ...clean, description: "Get a fun fact about a topic, any topic at all, really, whatever you like." });
+    expect(findings.some((f) => f.id === "size-jump")).toBe(true);
+  });
+});

@@ -50,11 +50,42 @@ async function init(): Promise<void> {
       )}\n`,
     );
     console.log(`Created ${path} with the bundled fun-facts demo server.`);
-    console.log("Edit it to add your real MCP servers, then run init again to re-lock.");
+    console.log("Edit it to add your real MCP servers, then run init again.");
   }
   await withGateway(async (gateway) => {
     await gateway.connectAll();
+    const failed = [...gateway.upstreams.values()].filter((u) => u.status === "error");
+    if (failed.length > 0) {
+      for (const u of failed) console.error(`Could not connect to ${u.name}: ${u.error}`);
+      console.error("Nothing was locked. Fix the server config and run init again.");
+      process.exitCode = 1;
+      return;
+    }
+    // Re-running init must not silently approve a rug pull.
+    const { fingerprintTool } = await import("../../core/src/index.js");
+    const changed: string[] = [];
+    for (const state of gateway.upstreams.values()) {
+      const locked = gateway.lock.servers[state.name]?.tools ?? {};
+      for (const tool of state.tools.values()) {
+        if (locked[tool.name] && locked[tool.name].fingerprint !== fingerprintTool(tool)) {
+          changed.push(`${state.name} / ${tool.name}`);
+        }
+      }
+    }
+    if (changed.length > 0 && !args.includes("--force")) {
+      console.error("These tools changed since you approved them:");
+      for (const name of changed) console.error(`  ${name}`);
+      console.error("Init would approve the new versions. Review them in the UI instead,");
+      console.error("or re-run with --force if you really mean to trust today's tools.");
+      process.exitCode = 1;
+      return;
+    }
     const summary = await gateway.lockAllCurrent();
+    if (summary.every((row) => row.tools.length === 0)) {
+      console.error("No tools were locked. Check your server config.");
+      process.exitCode = 1;
+      return;
+    }
     console.log("\nTrust on first use: Horkos locked the tools your servers offer today.");
     console.log("From now on, any change to these tools is held for your review.\n");
     for (const row of summary) {
@@ -110,6 +141,27 @@ async function decide(kind: "approve" | "reject"): Promise<void> {
     console.error(`Usage: horkos ${kind} <change-id>   (see horkos status)`);
     process.exitCode = 1;
     return;
+  }
+  // Prefer the running gateway so the decision takes effect live.
+  try {
+    const config = loadConfig(configPath());
+    const res = await fetch(`http://127.0.0.1:${config.ui_port}/api/changes/${id}/${kind}`, {
+      method: "POST",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { entry?: { server: string; tool: string } | null };
+      if (data.entry) {
+        console.log(
+          kind === "approve"
+            ? `Approved ${data.entry.server} / ${data.entry.tool} in the running gateway.`
+            : `Kept ${data.entry.server} / ${data.entry.tool} blocked and reported.`,
+        );
+        return;
+      }
+    }
+  } catch {
+    // no gateway running; fall through to the offline path
   }
   await withGateway(async (gateway) => {
     await gateway.connectAll();

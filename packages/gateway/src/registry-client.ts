@@ -39,6 +39,7 @@ export class RegistryClient {
   }
 
   async fingerprintStats(fingerprint: string): Promise<FingerprintStats | null> {
+    if (!this.share) return null;
     try {
       const res = await fetch(
         `${this.base}/v1/fingerprints/${encodeURIComponent(fingerprint)}`,

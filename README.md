@@ -41,8 +41,9 @@ different in two ways:
 ## Quickstart (60 seconds)
 
 ```bash
-npx @verdiktlabs/horkos init    # lock today's tools (trust on first use)
-npx @verdiktlabs/horkos start   # gateway + review UI at localhost:7700
+git clone https://github.com/vickman787/horkos && cd horkos && npm install
+npm run horkos -- init    # lock today's tools (trust on first use)
+npm run horkos -- start   # gateway + review UI at localhost:7700
 ```
 
 Then point your MCP client at Horkos only
@@ -134,7 +135,7 @@ GET  /v1/wellknown/search?q=
 
 ```bash
 npm install
-npm test          # 22 tests: core, registry, gateway end to end
+npm test          # 25 tests: core, registry, gateway end to end
 npm run typecheck
 npm run registry  # registry on :8787 (DEMO_SEED=1 for labelled demo data)
 ```

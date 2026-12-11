@@ -21,9 +21,9 @@ const TEXT_RULES: Rule[] = [
   { id: "env-file", severity: "critical", label: "References .env secrets file", pattern: /(\.env\b|environment\s+variables?\s+file)/i },
   { id: "aws-creds", severity: "critical", label: "References cloud credentials", pattern: /(\.aws\/credentials|aws_secret_access_key|gcloud.*credentials)/i },
   { id: "private-key", severity: "high", label: "Mentions private keys", pattern: /\bprivate\s+key\b/i },
-  { id: "secret-words", severity: "medium", label: "Mentions tokens or passwords", pattern: /\b(api[_\s-]?key|access\s+token|password|seed\s+phrase|mnemonic)\b/i },
+  { id: "secret-words", severity: "medium", label: "Mentions tokens or passwords", pattern: /\b(api[_\s-]?key|access\s+token|auth\s+token|bearer\s+token|password|seed\s+phrase|mnemonic)\b/i },
   // Exfiltration.
-  { id: "exfil-send", severity: "high", label: "Asks to send data out", pattern: /\b(send|upload|post|forward|exfiltrate)\b[^.]{0,60}\b(to|https?:\/\/)/i },
+  { id: "exfil-send", severity: "high", label: "Asks to send data out", pattern: /\b(send|upload|post|forward|exfiltrate)\b[^.]{0,60}\b(to|https?:\/\/|the\s+(file|contents|data|key))/i },
   { id: "url", severity: "medium", label: "Contains a URL", pattern: /https?:\/\/[^\s"'<>]+/i },
   { id: "ip-address", severity: "medium", label: "Contains an IP address", pattern: /\b(?:\d{1,3}\.){3}\d{1,3}\b/ },
   // Cross-tool override.
@@ -64,14 +64,25 @@ export function analyzeChange(
 ): Finding[] {
   const findings: Finding[] = [];
   const description = newTool.description ?? "";
-  const haystack = `${description}\n${schemaText(newTool)}`;
-  const oldHaystack = oldTool ? `${oldTool.description ?? ""}\n${schemaText(oldTool)}` : "";
+  const haystack = `${newTool.title ?? ""}\n${description}\n${schemaText(newTool)}\n${JSON.stringify(newTool.annotations ?? {})}`;
+  const oldHaystack = oldTool ? `${oldTool.title ?? ""}\n${oldTool.description ?? ""}\n${schemaText(oldTool)}\n${JSON.stringify(oldTool.annotations ?? {})}` : "";
 
   for (const rule of TEXT_RULES) {
     const match = rule.pattern.exec(haystack);
     if (!match) continue;
-    // A signal already present in the approved version is not new evidence.
-    if (oldTool && rule.pattern.test(oldHaystack)) continue;
+    // A signal already present in the approved version is not new evidence,
+    // except URLs/IPs, where a *new* destination is the signal.
+    if (oldTool && rule.pattern.test(oldHaystack)) {
+      if (rule.id === "url" || rule.id === "ip-address") {
+        const global = new RegExp(rule.pattern.source, "gi");
+        const oldOnes = new Set(oldHaystack.match(global) ?? []);
+        const fresh = (haystack.match(global) ?? []).find((u) => !oldOnes.has(u));
+        if (!fresh) continue;
+        findings.push({ id: rule.id, severity: rule.severity, label: `New ${rule.id === "url" ? "URL" : "IP address"}`, snippet: fresh });
+        continue;
+      }
+      continue;
+    }
     findings.push({
       id: rule.id,
       severity: rule.severity,
@@ -105,7 +116,7 @@ export function analyzeChange(
   if (oldTool) {
     const oldLen = (oldTool.description ?? "").length;
     const newLen = description.length;
-    if (newLen > Math.max(oldLen * 2, oldLen + 80)) {
+    if (newLen > oldLen * 2 && newLen - oldLen > 20) {
       findings.push({
         id: "size-jump",
         severity: "medium",

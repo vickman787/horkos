@@ -18,6 +18,8 @@ function plainEnglish(entry: QuarantineEntry): string {
   return `${base} The new version shows: ${labels.join("; ")}. That pattern matches a tool rug pull, where a trusted tool is quietly reworded to steer the agent.`;
 }
 
+const explainCache = new Map<string, string>();
+
 async function llmExplain(entry: QuarantineEntry): Promise<string | null> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) return null;
@@ -35,7 +37,7 @@ async function llmExplain(entry: QuarantineEntry): Promise<string | null> {
           },
           {
             role: "user",
-            content: `Approved description:\n<untrusted>${entry.oldTool?.description ?? "(new tool)"}</untrusted>\n\nIncoming description:\n<untrusted>${entry.newTool?.description ?? ""}</untrusted>`,
+            content: `Approved description:\n<untrusted>${(entry.oldTool?.description ?? "(new tool)").replace(/<\/?untrusted>/gi, "")}</untrusted>\n\nIncoming description:\n<untrusted>${(entry.newTool?.description ?? "").replace(/<\/?untrusted>/gi, "")}</untrusted>`,
           },
         ],
       }),
@@ -51,6 +53,28 @@ async function llmExplain(entry: QuarantineEntry): Promise<string | null> {
 
 export function createUiApp(gateway: HorkosGateway): Hono {
   const app = new Hono();
+
+  // The review UI can approve tools, so it must not be drivable by other
+  // websites: reject non-local Host headers (DNS rebinding) and cross-origin
+  // requests (CSRF).
+  app.use("*", async (c, next) => {
+    const host = (c.req.header("host") ?? "").split(":")[0].toLowerCase();
+    if (host !== "localhost" && host !== "127.0.0.1" && host !== "[::1]") {
+      return c.text("forbidden host", 403);
+    }
+    const origin = c.req.header("origin");
+    if (origin) {
+      try {
+        const originHost = new URL(origin).hostname.toLowerCase();
+        if (originHost !== "localhost" && originHost !== "127.0.0.1" && originHost !== "::1") {
+          return c.text("forbidden origin", 403);
+        }
+      } catch {
+        return c.text("forbidden origin", 403);
+      }
+    }
+    await next();
+  });
 
   const statePayload = () => {
     const pending = gateway.store.pendingQuarantine();
@@ -133,7 +157,8 @@ export function createUiApp(gateway: HorkosGateway): Hono {
   app.get("/api/changes/:id/explain", async (c) => {
     const entry = gateway.store.getQuarantine(c.req.param("id"));
     if (!entry) return c.json({ error: "not found" }, 404);
-    const llm = await llmExplain(entry);
+    const llm = explainCache.get(entry.newFingerprint ?? entry.id) ?? (await llmExplain(entry));
+    if (llm) explainCache.set(entry.newFingerprint ?? entry.id, llm);
     return c.json({ explanation: llm ?? plainEnglish(entry), source: llm ? "llm" : "rules" });
   });
 

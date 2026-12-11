@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { list, put } from "@vercel/blob";
 import {
   demoDecisions,
@@ -8,6 +9,10 @@ import {
 
 const PATHNAME = "horkos/decisions.json";
 
+function hashInstall(installId: string): string {
+  return `sha256:${createHash("sha256").update(installId).digest("hex")}`;
+}
+
 /**
  * Durable registry store for serverless hosting: the full decision log is
  * kept as one JSON document in Vercel Blob, loaded on cold start and
@@ -16,11 +21,16 @@ const PATHNAME = "horkos/decisions.json";
  */
 export class BlobRegistryDb implements RegistryStore {
   private rows: DecisionRow[] = [];
-  private loaded = false;
+  private loadPromise: Promise<void> | null = null;
 
-  async load(): Promise<void> {
-    if (this.loaded) return;
-    this.loaded = true;
+  load(): Promise<void> {
+    // Memoize the in-flight load so concurrent cold-start requests cannot
+    // observe (or overwrite) an empty decision log.
+    this.loadPromise ??= this.doLoad();
+    return this.loadPromise;
+  }
+
+  private async doLoad(): Promise<void> {
     try {
       const { blobs } = await list({ prefix: PATHNAME });
       const blob = blobs.find((b) => b.pathname === PATHNAME);
@@ -61,18 +71,20 @@ export class BlobRegistryDb implements RegistryStore {
     await this.load();
     const minuteAgo = Date.now() - 60_000;
     const recent = this.rows.filter(
-      (r) => r.install_id === input.install_id && Date.parse(r.created_at) > minuteAgo,
+      (r) => r.install_id === hashInstall(input.install_id) && Date.parse(r.created_at) > minuteAgo,
     ).length;
     if (recent >= 60) return { rateLimited: true };
     const existing = this.rows.find(
       (r) =>
         r.server_id === input.server_id && r.tool_name === input.tool_name &&
-        r.fingerprint === input.fingerprint && r.install_id === input.install_id,
+        r.fingerprint === input.fingerprint && r.install_id === hashInstall(input.install_id),
     );
     if (existing) {
       existing.decision = input.decision;
     } else {
-      this.rows.push({ ...input, created_at: new Date().toISOString() });
+      // Store only a hash of the install id: the blob is public, and the
+      // raw id would let anyone link an install's decision history.
+      this.rows.push({ ...input, install_id: hashInstall(input.install_id), created_at: new Date().toISOString() });
     }
     await this.save();
     return { rateLimited: false };
