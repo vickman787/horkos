@@ -18,10 +18,27 @@ export interface WellknownHit {
 
 const cache = new Map<string, { at: number; hits: WellknownHit[] }>();
 
-export async function wellknownSearch(query: string, limit = 5): Promise<WellknownHit[]> {
+export interface WellknownResult {
+  hits: WellknownHit[];
+  stale: boolean;
+}
+
+export async function wellknownSearch(query: string, limit = 5): Promise<WellknownResult> {
   const key = `${query}:${limit}`;
   const cached = cache.get(key);
-  if (cached && Date.now() - cached.at < 10 * 60_000) return cached.hits;
+  if (cached && Date.now() - cached.at < 10 * 60_000) return { hits: cached.hits, stale: false };
+  try {
+    return { hits: await fetchWellknown(query, limit, key), stale: false };
+  } catch (err) {
+    // Serve the last good result for up to 24h rather than failing the page.
+    if (cached && Date.now() - cached.at < 24 * 60 * 60_000) {
+      return { hits: cached.hits, stale: true };
+    }
+    throw err;
+  }
+}
+
+async function fetchWellknown(query: string, limit: number, key: string): Promise<WellknownHit[]> {
 
   const headers: Record<string, string> = {
     "content-type": "application/json",
@@ -39,7 +56,7 @@ export async function wellknownSearch(query: string, limit = 5): Promise<Wellkno
       method: "tools/call",
       params: { name: "search_agents", arguments: { query, limit } },
     }),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(4000),
   });
   if (!res.ok) throw new Error(`Wellknown returned ${res.status}`);
   const payload = (await res.json()) as {

@@ -77,3 +77,10 @@ Recorded during the Agent Stack 48 build window (opened Fri 11 Dec 2026, 17:00 W
   fingerprints verified identical to core `fingerprintTool` against
   Wellknown's live MCP server (9 tools). TTL 180s keeps a probe inside the
   trial's $0.012 total spend limit.
+- **Wellknown enrichment verified 2026-12-11 (judge fix 3):** endpoint
+  `POST https://wellknown.network/mcp`, JSON-RPC `tools/call` with
+  `search_agents {query, limit}`; a live call returned 5 hits in 3.1s.
+  Timeout cut 30s to 4s, fresh cache 10 min, stale cache 24h served with
+  `"stale": true`, failures return 200 `{results: [], error:
+  "wellknown_unavailable"}` instead of 502. Registry pages already enrich
+  client-side and never wait on Wellknown.

@@ -74,7 +74,11 @@ export function createRegistryApp(db: RegistryStore, demoSeed = false): Hono {
   });
 
   app.get("/v1/fingerprints/:fp", (c) => {
-    const rows = db.fingerprint(c.req.param("fp"));
+    const fp = c.req.param("fp");
+    if (!/^sha256:[0-9a-f]{64}$/.test(fp)) {
+      return c.json({ error: "fingerprint must be sha256: followed by 64 hex characters" }, 400);
+    }
+    const rows = db.fingerprint(fp);
     if (rows.length === 0) {
       return c.json({ approvals: 0, reports: 0, first_seen: null, status: "unverified" });
     }
@@ -84,7 +88,7 @@ export function createRegistryApp(db: RegistryStore, demoSeed = false): Hono {
     const status = rows.some((r) => r.status === "flagged")
       ? "flagged"
       : rows[0].status;
-    return c.json({ approvals, reports, first_seen, status, versions: rows });
+    return c.json({ approvals, reports, first_seen, status, demo: rows.some((r) => r.demo), versions: rows });
   });
 
   app.get("/v1/servers/:server_id", (c) => {
@@ -99,9 +103,11 @@ export function createRegistryApp(db: RegistryStore, demoSeed = false): Hono {
     const q = (c.req.query("q") ?? "").trim().slice(0, 100);
     if (!q) return c.json({ error: "q is required" }, 400);
     try {
-      return c.json({ source: "wellknown.network", results: await wellknownSearch(q) });
-    } catch (err) {
-      return c.json({ source: "wellknown.network", results: [], error: err instanceof Error ? err.message : "unavailable" }, 502);
+      const { hits, stale } = await wellknownSearch(q);
+      return c.json({ source: "wellknown.network", results: hits, ...(stale ? { stale: true } : {}) });
+    } catch {
+      // Degrade cleanly: enrichment is optional, never a 502.
+      return c.json({ source: "wellknown.network", results: [], error: "wellknown_unavailable" });
     }
   });
 
