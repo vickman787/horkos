@@ -17,6 +17,15 @@ changed since a human approved it, mid-session, until you decide.
 
 ![Reviewing a quarantined rug pull](docs/screenshots/review.png)
 
+> **For judges in 60 seconds**
+>
+> - Live registry: https://horkos.verdiktlabs.site/registry?q=fun-facts-mcp
+>   (counts there include clearly labelled demo data)
+> - Run the demo: `git clone https://github.com/vickman787/horkos && cd horkos && npm install && npm run demo`
+>   then open http://localhost:7700 and press **Simulate rug pull**
+> - Demo video: link added at submission
+> - What was built when, inside the window: [docs/BUILD_LOG.md](docs/BUILD_LOG.md)
+
 ## The problem
 
 AI agents decide which MCP tool to call, and how, by reading the
@@ -78,7 +87,8 @@ is the Human+Tech point. The machine holds the line; the person keeps the
 decision.
 
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Decisions and
-deviations: [docs/DECISIONS.md](docs/DECISIONS.md).
+deviations: [docs/DECISIONS.md](docs/DECISIONS.md). What was built when,
+inside the hackathon window: [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
 
 ## What is shared, and what is not
 
