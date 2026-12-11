@@ -193,7 +193,12 @@ export function registryPage(
       var box = document.getElementById("wellknown");
       if (!q || q.indexOf("sha256:") === 0) { box.innerHTML = '<p class="muted">Search for a server to see its Wellknown listing and observed status.</p>'; return; }
       fetch("/v1/wellknown/search?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (data) {
-        if (!data.results || !data.results.length) { box.innerHTML = '<p class="muted">Not listed in the Wellknown index yet.</p>'; return; }
+        if (!data.results || !data.results.length) {
+          box.innerHTML = data.index
+            ? '<p class="muted">Wellknown search is unavailable right now. Its index currently tracks ' + Number(data.index.agents).toLocaleString() + ' agents, ' + Number(data.index.live).toLocaleString() + ' live.</p>'
+            : '<p class="muted">Not listed in the Wellknown index yet.</p>';
+          return;
+        }
         box.textContent = "";
         data.results.slice(0, 3).forEach(function (hit) {
           var p = document.createElement("p");

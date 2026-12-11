@@ -93,7 +93,8 @@ export function createRegistryApp(db: RegistryStore, demoSeed = false): Hono {
 
   app.get("/v1/servers/:server_id", (c) => {
     const serverId = c.req.param("server_id");
-    return c.json({ server_id: serverId, versions: db.server(serverId) });
+    const versions = db.server(serverId);
+    return c.json({ server_id: serverId, demo: versions.some((v) => v.demo), versions });
   });
 
   app.get("/v1/search", (c) => c.json({ results: db.search(c.req.query("q") ?? "") }));
@@ -103,8 +104,8 @@ export function createRegistryApp(db: RegistryStore, demoSeed = false): Hono {
     const q = (c.req.query("q") ?? "").trim().slice(0, 100);
     if (!q) return c.json({ error: "q is required" }, 400);
     try {
-      const { hits, stale } = await wellknownSearch(q);
-      return c.json({ source: "wellknown.network", results: hits, ...(stale ? { stale: true } : {}) });
+      const { hits, stale, index } = await wellknownSearch(q);
+      return c.json({ source: "wellknown.network", results: hits, ...(stale ? { stale: true } : {}), ...(index ? { index } : {}) });
     } catch {
       // Degrade cleanly: enrichment is optional, never a 502.
       return c.json({ source: "wellknown.network", results: [], error: "wellknown_unavailable" });

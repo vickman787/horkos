@@ -84,3 +84,12 @@ Recorded during the Agent Stack 48 build window (opened Fri 11 Dec 2026, 17:00 W
   `"stale": true`, failures return 200 `{results: [], error:
   "wellknown_unavailable"}` instead of 502. Registry pages already enrich
   client-side and never wait on Wellknown.
+- **Wellknown client, round 2 (2026-12-11 evening):** switched to the MCP
+  SDK client with the initialize handshake, as the judge suggested.
+  Measured live: handshake ~1.1s, `index_stats` ~1.4s (120,716 agents,
+  43,365 live), but `search_agents` and `get_agent` time out server-side
+  at 25-60s, and the REST search endpoint hangs the same way. One bare
+  search did return 5 hits in 3.1s earlier that evening, so search works
+  intermittently. The client now falls back to live index counts when
+  search is unavailable, so the enrichment card shows real Wellknown data
+  either way, and full results return automatically when search recovers.
