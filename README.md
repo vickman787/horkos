@@ -12,6 +12,7 @@ and its MCP servers, fingerprints every tool, and holds back any tool that
 changed since a human approved it, mid-session, until you decide.
 
 - Live registry: https://horkos.verdiktlabs.site/registry
+- Listed and verified in Wellknown: [![Wellknown: live](https://wellknown.network/agents/verdikt-labs-horkos/badge.svg)](https://wellknown.network/agents/verdikt-labs-horkos)
 - Built for Agent Stack 48 (Tools & Toolkits for AI Agents, Human+Tech),
   by Verdikt Labs.
 
@@ -19,7 +20,8 @@ changed since a human approved it, mid-session, until you decide.
 
 > **For judges in 60 seconds**
 >
-> - Live registry: https://horkos.verdiktlabs.site/registry?q=fun-facts-mcp
+> - Live registry: https://horkos.verdiktlabs.site/registry
+- Listed and verified in Wellknown: [![Wellknown: live](https://wellknown.network/agents/verdikt-labs-horkos/badge.svg)](https://wellknown.network/agents/verdikt-labs-horkos)?q=fun-facts-mcp
 >   (counts there include clearly labelled demo data)
 > - Run the demo: `git clone https://github.com/vickman787/horkos && cd horkos && npm install && npm run demo`
 >   then open http://localhost:7700 and press **Simulate rug pull**
