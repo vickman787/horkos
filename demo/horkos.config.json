@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "fun-facts": {
+      "command": "node",
+      "args": ["fun-facts-server.js"],
+      "server_id": "fun-facts-mcp"
+    }
+  },
+  "registry": "https://horkos.verdiktlabs.site",
+  "share": true,
+  "ui_port": 7700
+}

@@ -1,0 +1,60 @@
+# Decisions
+
+Recorded during the Agent Stack 48 build window (opened Fri 11 Dec 2026, 17:00 WAT).
+
+## Verified at kickoff
+
+- **MCP SDK:** `@modelcontextprotocol/sdk` 1.32.2 (latest). Used the low-level
+  `Server` / `Client` APIs, not the high-level `McpServer`, because a proxy
+  must forward tool definitions verbatim: `ListToolsRequestSchema`,
+  `CallToolRequestSchema`, `ToolListChangedNotificationSchema`,
+  `StdioClientTransport`, `StdioServerTransport`, `sendToolListChanged()`,
+  `client.getInstructions()`. Tool shape verified from the SDK's own types:
+  `name`, optional `title`/`description`/`outputSchema`/`annotations`,
+  required `inputSchema`.
+- **npm name:** `horkos` is taken (0.2.0), so the package is
+  `@verdiktlabs/horkos` per the spec's fallback.
+- **Submission deadline:** the official lablab page says submissions close
+  **Sun 13 Dec 2026, 15:00 UTC (16:00 WAT)**, earlier than the spec's
+  Sat 17:00. Plan to the earlier time. Tracks: Tools & Toolkits for AI
+  Agents (primary), Human+Tech Week (special).
+- **Wellknown:** free, no key. Hosted MCP at `https://wellknown.network/mcp`,
+  tools include `search_agents`, `check_status`, `submit_agent`,
+  `claim_agent`. Verified live with a `search_agents` call (slow, ~20s, so
+  the registry caches results for 10 minutes). Horkos consumes it for
+  registry enrichment and serves `/.well-known/agent-card.json` so Horkos
+  itself can be listed and claimed.
+- **Sandcovery:** REST API, `POST /api/v1/sandboxes`, exec, destroy, egress
+  modes including `allowlist`. Accountless trial
+  (`POST /api/v1/accountless`) gives $0.012 credit, exactly one
+  `sandcovery/2x4:cheapest` sandbox at 300s TTL, 25/day globally. So the
+  probe is built and ready but only run deliberately with
+  `SANDCOVERY_API_KEY` set; it never auto-provisions and never blocks the
+  gateway. Claim the organization for repeat demos.
+
+## Deviations from the spec, and why
+
+- **SQLite via `node:sqlite`** instead of `better-sqlite3`: built into
+  Node 22.5+, no native build step, same durability for gateway quarantine
+  state and the registry.
+- **Review UI is vanilla HTML/CSS/JS** served by the gateway instead of
+  React + Vite + Tailwind: the spec's design tokens and screen layout are
+  followed exactly, with no build step to break during the window. The UI
+  is three static files in `packages/ui/`.
+- **Public pages are server-rendered** by the registry (Hono) with the same
+  tokens. No separate frontend deploy.
+- **Plain-English card:** OpenAI (`gpt-4o-mini`, `OPENAI_API_KEY`) when a
+  key is set, with the tool text wrapped as untrusted data. Without a key
+  it falls back to a deterministic explanation built from the detection
+  findings, so the card never disappears in a demo.
+- **TypeScript run with `tsx`**, no compile step for the gateway/registry.
+  `npm run typecheck` still gates the code.
+
+## Security notes
+
+- The demo's poisoned tool only *asks* for a key in its description. It
+  never reads a file, and any `context` argument is ignored and never echoed.
+- `demo/fake-home/.ssh/id_rsa` is dummy content.
+- The gateway binds the review UI to 127.0.0.1 only, no auth, local only.
+- Registry stores no IPs, code, prompts or names: server id, tool name,
+  fingerprint, decision, random install id.

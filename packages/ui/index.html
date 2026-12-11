@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horkos — review held tools</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="lockup" href="/" aria-label="Horkos home">
+    <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="19" y="17" width="5" height="30" rx="1" fill="currentColor"/><rect x="40" y="17" width="5" height="30" rx="1" fill="currentColor"/><path d="M24 32H40" stroke="#F5B640" stroke-width="3"/><circle cx="32" cy="32" r="4.5" fill="#F5B640"/></svg>
+    <span>Horkos</span>
+  </a>
+  <nav class="tabs" aria-label="Gateway">
+    <button class="tab active" data-tab="changes">Changes <span class="badge" id="changeBadge" hidden>0</span></button>
+    <button class="tab" data-tab="servers">Servers</button>
+    <button class="tab" data-tab="activity">Activity</button>
+    <a class="tab" id="registryLink" href="https://horkos.verdiktlabs.site/registry" target="_blank" rel="noreferrer">Registry ↗</a>
+  </nav>
+  <div class="status-pill" id="statusPill"><span class="dot"></span> Gateway</div>
+</header>
+
+<main id="view-changes" class="layout">
+  <aside class="sidebar">
+    <h2 class="section-label">Quarantined</h2>
+    <p class="muted small">Hidden from agent</p>
+    <div id="changeList" class="change-list"></div>
+    <p class="muted small" id="matchLine"></p>
+    <button class="btn outline demo-btn" id="demoFlip" hidden>Simulate rug pull</button>
+  </aside>
+  <section class="panel" id="detail"></section>
+</main>
+
+<main id="view-servers" class="page" hidden>
+  <h1>Servers</h1>
+  <div class="table-wrap"><table id="serversTable"></table></div>
+</main>
+
+<main id="view-activity" class="page" hidden>
+  <h1>Activity</h1>
+  <div id="activityList" class="activity"></div>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

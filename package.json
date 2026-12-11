@@ -1,0 +1,36 @@
+{
+  "name": "@verdiktlabs/horkos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Horkos — the MCP gateway that holds changed tools for human review",
+  "type": "module",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "bin": {
+    "horkos": "packages/gateway/src/cli.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "horkos": "tsx packages/gateway/src/cli.ts",
+    "registry": "tsx packages/registry/src/server.ts",
+    "demo:gateway": "tsx packages/gateway/src/cli.ts start --config demo/horkos.config.json"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@vercel/blob": "^2.9.0",
+    "hono": "^5.0.1"
+  }
+}

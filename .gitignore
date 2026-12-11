@@ -1,0 +1,11 @@
+node_modules/
+.env
+*.db
+*.db-journal
+horkos.lock.json
+horkos.config.json
+!demo/horkos.config.json
+.DS_Store
+.demo-phase
+horkos.db
+horkos.lock.json
