@@ -49,3 +49,24 @@ The spec is the reason the first hour moved fast.
 - Fix 5: fingerprint format validation, Open Graph tags, fake demo key
   renamed.
 - Fix 6: README judge box, slides exported to PDF.
+
+## Verifying this log
+
+The full local commit history, with original timestamps, is published as a
+git bundle: [build-history.bundle](build-history.bundle). Clone it and read
+the log:
+
+```bash
+git clone build-history.bundle horkos-history
+git -C horkos-history log --format="%h %ad %s" --date=iso
+```
+
+First commit `76b44de` at 17:52 WAT on 11 Dec, inside the window. The
+GitHub main branch was pushed as snapshots because the connection used here
+cannot push git history directly; the bundle is the provable record.
+
+## Deadline check (11 Dec evening)
+
+lablab's live dashboard says submissions close Sun 13 Dec 15:00 UTC
+(16:00 WAT). Some written briefs say 16:00 UTC. We are planning to the
+earlier time: submit by 13:00 WAT on Sunday.
