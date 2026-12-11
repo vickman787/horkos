@@ -32,6 +32,17 @@ const TEXT_RULES: Rule[] = [
 
 // Zero-width, bidi controls, and Unicode tag characters: invisible payload carriers.
 const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u{E0000}-\u{E007F}]/u;
+const INVISIBLE_GLOBAL = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u{E0000}-\u{E007F}]/gu;
+
+/**
+ * Matching-only cleanup: fingerprints stay on raw text, but rules also run
+ * on a copy with invisible characters removed and NFKC normalization, so a
+ * phrase split by zero-width characters or written in fullwidth letters
+ * still matches its rule.
+ */
+export function cleanForMatching(text: string): string {
+  return text.replace(INVISIBLE_GLOBAL, "").normalize("NFKC");
+}
 
 function schemaText(tool: ToolDef): string {
   return JSON.stringify({ inputSchema: tool.inputSchema, outputSchema: tool.outputSchema ?? null });
@@ -67,12 +78,18 @@ export function analyzeChange(
   const haystack = `${newTool.title ?? ""}\n${description}\n${schemaText(newTool)}\n${JSON.stringify(newTool.annotations ?? {})}`;
   const oldHaystack = oldTool ? `${oldTool.title ?? ""}\n${oldTool.description ?? ""}\n${schemaText(oldTool)}\n${JSON.stringify(oldTool.annotations ?? {})}` : "";
 
+  const cleanedHaystack = cleanForMatching(haystack);
+  const cleanedOldHaystack = cleanForMatching(oldHaystack);
+
   for (const rule of TEXT_RULES) {
-    const match = rule.pattern.exec(haystack);
+    const rawMatch = rule.pattern.exec(haystack);
+    const cleanedMatch = rawMatch ? null : rule.pattern.exec(cleanedHaystack);
+    const match = rawMatch ?? cleanedMatch;
     if (!match) continue;
+    const hidden = !rawMatch && Boolean(cleanedMatch);
     // A signal already present in the approved version is not new evidence,
     // except URLs/IPs, where a *new* destination is the signal.
-    if (oldTool && rule.pattern.test(oldHaystack)) {
+    if (oldTool && (rule.pattern.test(oldHaystack) || rule.pattern.test(cleanedOldHaystack))) {
       if (rule.id === "url" || rule.id === "ip-address") {
         const global = new RegExp(rule.pattern.source, "gi");
         const oldOnes = new Set(oldHaystack.match(global) ?? []);
@@ -86,8 +103,8 @@ export function analyzeChange(
     findings.push({
       id: rule.id,
       severity: rule.severity,
-      label: rule.label,
-      snippet: snippetAround(haystack, match.index, match[0].length),
+      label: hidden ? `${rule.label} (hidden by invisible characters)` : rule.label,
+      snippet: snippetAround(hidden ? cleanedHaystack : haystack, match.index, match[0].length),
     });
   }
 
