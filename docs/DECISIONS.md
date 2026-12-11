@@ -69,3 +69,11 @@ Recorded during the Agent Stack 48 build window (opened Fri 11 Dec 2026, 17:00 W
   (`horkos/decisions.json`), loaded on cold start and rewritten per
   decision; SQLite remains the local/VPS store. `DEMO_SEED=1` in
   production for now, labelled in the footer.
+
+- **Sandcovery probe proven live 2026-12-11:** accountless trial org
+  provisioned; egress allowlist is unsupported on trial capacity (422), so
+  the probe falls back to a plain sandbox. Base images ship python3, not
+  node, so the in-sandbox probe is Python with the same canonicalization;
+  fingerprints verified identical to core `fingerprintTool` against
+  Wellknown's live MCP server (9 tools). TTL 180s keeps a probe inside the
+  trial's $0.012 total spend limit.

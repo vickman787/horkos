@@ -45,63 +45,71 @@ export interface ProbeResult {
  * registry fingerprints exactly.
  */
 function probeScript(url: string): string {
+  // Python, not Node: base sandbox images reliably ship python3, not node.
   return `
-const url = ${JSON.stringify(url)};
-let sessionId = null;
-async function rpc(method, params, id) {
-  const headers = { "content-type": "application/json", accept: "application/json, text/event-stream" };
-  if (sessionId) headers["mcp-session-id"] = sessionId;
-  const body = { jsonrpc: "2.0", method, params };
-  if (id) body.id = id;
-  const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
-  sessionId = res.headers.get("mcp-session-id") ?? sessionId;
-  const text = await res.text();
-  if (!text.trim()) return null;
-  const line = text.split("\\n").find((l) => l.startsWith("data:"))?.slice(5) ?? text;
-  return JSON.parse(line);
-}
-function canonicalize(value) {
-  if (value === null || value === undefined) return "null";
-  if (typeof value === "string") return JSON.stringify(value.replace(/\\r\\n?/g, "\\n"));
-  if (typeof value === "number" || typeof value === "boolean") return JSON.stringify(value);
-  if (Array.isArray(value)) return "[" + value.map(canonicalize).join(",") + "]";
-  const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();
-  return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonicalize(value[k])).join(",") + "}";
-}
-const { createHash } = await import("node:crypto");
-await rpc("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "horkos-probe", version: "0.1.0" } }, 1);
-await rpc("notifications/initialized", {}, null);
-let cursor = undefined;
-do {
-  const list = await rpc("tools/list", cursor ? { cursor } : {}, 2);
-  for (const tool of list.result?.tools ?? []) {
-    const surface = { name: tool.name, title: tool.title, description: tool.description, inputSchema: tool.inputSchema, outputSchema: tool.outputSchema, annotations: tool.annotations };
-    const fp = "sha256:" + createHash("sha256").update(canonicalize(surface), "utf8").digest("hex");
-    console.log(tool.name, fp);
-  }
-  cursor = list.result?.nextCursor;
-} while (cursor);
+import json, hashlib, urllib.request
+url = ${JSON.stringify(url)}
+session = [None]
+def rpc(method, params, rid=None):
+    body = {"jsonrpc": "2.0", "method": method, "params": params}
+    if rid: body["id"] = rid
+    headers = {"content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "horkos-probe/0.1.0 (MCP client)"}
+    if session[0]: headers["mcp-session-id"] = session[0]
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as res:
+        session[0] = res.headers.get("mcp-session-id") or session[0]
+        text = res.read().decode()
+    if not text.strip(): return None
+    for line in text.splitlines():
+        if line.startswith("data:"): return json.loads(line[5:])
+    return json.loads(text)
+def canonicalize(value):
+    if value is None: return "null"
+    if isinstance(value, str): return json.dumps(value.replace("\\r\\n", "\\n").replace("\\r", "\\n"), ensure_ascii=False)
+    if isinstance(value, bool): return "true" if value else "false"
+    if isinstance(value, (int, float)): return json.dumps(value)
+    if isinstance(value, list): return "[" + ",".join(canonicalize(v) for v in value) + "]"
+    keys = sorted(k for k in value if value[k] is not None or k in value)
+    return "{" + ",".join(json.dumps(k, ensure_ascii=False) + ":" + canonicalize(value[k]) for k in keys if value.get(k) is not None or True) + "}"
+init = rpc("initialize", {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "horkos-probe", "version": "0.1.0"}}, 1)
+info = (init.get("result") or {}).get("serverInfo") or {}
+print("server:", info.get("name"), info.get("version"))
+rpc("notifications/initialized", {})
+cursor = None
+while True:
+    listed = rpc("tools/list", {"cursor": cursor} if cursor else {}, 2)
+    result = listed.get("result") or {}
+    for tool in result.get("tools") or []:
+        surface = {k: tool.get(k) for k in ("name", "title", "description", "inputSchema", "outputSchema", "annotations") if tool.get(k) is not None}
+        fp = hashlib.sha256(canonicalize(surface).encode()).hexdigest()
+        print(tool["name"], "sha256:" + fp)
+    cursor = result.get("nextCursor")
+    if not cursor: break
 `.trim();
 }
 
 export async function probeRemoteMcpServer(url: string, apiKey: string): Promise<ProbeResult> {
   const host = new URL(url).hostname;
-  const created = (await api("/sandboxes", apiKey, {
-    method: "POST",
-    headers: { "idempotency-key": `horkos-probe-${Date.now()}` },
-    body: JSON.stringify({
-      slug: "sandcovery/2x4:cheapest",
-      ttl_seconds: 300,
-      egress: { mode: "allowlist", destinations: [host] },
-    }),
-  })) as { id?: string; sandbox_id?: string };
+  const create = (egress: boolean) =>
+    api("/sandboxes", apiKey, {
+      method: "POST",
+      headers: { "idempotency-key": `horkos-probe-${Date.now()}-${egress ? "egress" : "plain"}` },
+      body: JSON.stringify({
+        slugs: ["sandcovery/2x4:cheapest", "sandcovery/2x4"],
+        ttl_seconds: 180,
+        ...(egress ? { egress: { mode: "allowlist", destinations: [host] } } : {}),
+      }),
+    }) as Promise<{ id?: string; sandbox_id?: string }>;
+  // Prefer egress allowlisting; some capacity (including the accountless
+  // trial) cannot run it, so fall back to a plain sandbox rather than fail.
+  const created = await create(true).catch(() => create(false));
   const sandboxId = created.id ?? created.sandbox_id;
   if (!sandboxId) {
     throw new Error(`Sandcovery create returned no sandbox id: ${JSON.stringify(created).slice(0, 300)}`);
   }
 
   const script = probeScript(url);
-  const command = `node --input-type=module -e '${script.replace(/'/g, `'\\''`)}'`;
+  const command = `python3 -c '${script.replace(/'/g, `'\\''`)}'`;
 
   try {
     const exec = (await api(`/sandboxes/${sandboxId}/exec`, apiKey, {
