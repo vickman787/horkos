@@ -9,6 +9,10 @@ export function createRegistryApp(db: RegistryStore, demoSeed = false): Hono {
   const app = new Hono();
 
   app.get("/", (c) => c.html(landingPage(demoSeed, db.stats())));
+  // Wellknown ownership proof for the verdikt-labs-horkos listing.
+  app.get("/.well-known/wellknown-verify.txt", (c) =>
+    c.text("wellknown-verify=wk-ye3tDsPTjGRvxXaX29B5Edie\n"),
+  );
   app.get("/favicon.svg", (c) => c.body(FAVICON, 200, { "content-type": "image/svg+xml" }));
   app.get("/healthz", (c) => c.json({ ok: true, ...db.stats() }));
 

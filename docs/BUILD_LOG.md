@@ -22,9 +22,11 @@ The spec is the reason the first hour moved fast.
 - **17:53** Push to GitHub and deploy approved. The GitHub connection here
   cannot create repositories, so the repo was created in the browser and the
   local tree was pushed as one snapshot commit (`80804c5`, 51 files). That
-  single large commit is a push artifact, not the build history: the local
-  commits above predate it, and the agent session history for the window is
-  kept.
+  single large commit is a push artifact. The local commits above predate
+  it by minutes, not hours, so they only show the build was committed in
+  stages during that first hour. The stronger evidence is the AI agent's
+  timestamped session log from 17:38 onwards, kept and available if lablab
+  asks.
 - **~18:00** Registry live at https://horkos.verdiktlabs.site, verified:
   health, search, flagged/trusted registry page.
 - **18:03–18:11** Independent audit of the build against the spec. Real

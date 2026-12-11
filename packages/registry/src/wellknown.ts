@@ -25,6 +25,7 @@ export interface WellknownHit {
 }
 
 const cache = new Map<string, { at: number; hits: WellknownHit[] }>();
+let indexCache: { at: number; index: { agents: number; live: number } } | null = null;
 
 export interface WellknownResult {
   hits: WellknownHit[];
@@ -63,7 +64,7 @@ async function fetchWellknown(query: string, limit: number, key: string): Promis
   // Wellknown is slow (seconds, not milliseconds). The registry page
   // enriches client-side and never waits on this, so a generous timeout
   // that actually returns data beats a tight one that never does.
-  const timeout = { timeout: 12000 };
+  const timeout = { timeout: 5000 };
   try {
     await client.connect(transport, timeout);
     try {
@@ -89,6 +90,9 @@ async function fetchWellknown(query: string, limit: number, key: string): Promis
       cache.set(key, { at: Date.now(), hits });
       return { hits, stale: false };
     } catch {
+      if (indexCache && Date.now() - indexCache.at < 10 * 60_000) {
+        return { hits: [], stale: false, index: indexCache.index };
+      }
       // Wellknown search itself is currently very slow server-side (the
       // handshake and index_stats answer in about a second; search_agents
       // and get_agent time out). Fall back to live index counts so the
@@ -101,11 +105,9 @@ async function fetchWellknown(query: string, limit: number, key: string): Promis
       const content = (stats.content ?? []) as { type: string; text?: string }[];
       const text = content.find((c) => c.type === "text")?.text;
       const parsed = text ? (JSON.parse(text) as { agents?: number; live?: number }) : {};
-      return {
-        hits: [],
-        stale: false,
-        index: { agents: parsed.agents ?? 0, live: parsed.live ?? 0 },
-      };
+      const index = { agents: parsed.agents ?? 0, live: parsed.live ?? 0 };
+      indexCache = { at: Date.now(), index };
+      return { hits: [], stale: false, index };
     }
   } finally {
     await client.close().catch(() => {});
