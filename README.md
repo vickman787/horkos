@@ -20,9 +20,9 @@ changed since a human approved it, mid-session, until you decide.
 
 > **For judges in 60 seconds**
 >
-> - Live registry: https://horkos.verdiktlabs.site/registry
-- Listed and verified in Wellknown: [![Wellknown: live](https://wellknown.network/agents/verdikt-labs-horkos/badge.svg)](https://wellknown.network/agents/verdikt-labs-horkos)?q=fun-facts-mcp
+> - Live registry: https://horkos.verdiktlabs.site/registry?q=fun-facts-mcp
 >   (counts there include clearly labelled demo data)
+> - Listed in Wellknown: https://wellknown.network/agents/verdikt-labs-horkos
 > - Run the demo: `git clone https://github.com/vickman787/horkos && cd horkos && npm install && npm run demo`
 >   then open http://localhost:7700 and press **Simulate rug pull**
 > - Demo video: link added at submission
@@ -163,7 +163,7 @@ Deploying the registry: [docs/VPS.md](docs/VPS.md).
 
 Streamable HTTP upstreams, signed installs, org policies ("auto-approve
 what 100 teams approved, hold everything else"), sandbox test runs of
-changed stdio servers, and a Wellknown claim with verified status.
+changed stdio servers.
 
 ## License
 
