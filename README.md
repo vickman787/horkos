@@ -25,7 +25,7 @@ changed since a human approved it, mid-session, until you decide.
 > - Listed in Wellknown: https://wellknown.network/agents/verdikt-labs-horkos
 > - Run the demo: `git clone https://github.com/vickman787/horkos && cd horkos && npm install && npm run demo`
 >   then open http://localhost:7700 and press **Simulate rug pull**
-> - Demo video: link added at submission
+> - Demo video: https://youtu.be/kt1uEThYEGk
 > - What was built when, inside the window: [docs/BUILD_LOG.md](docs/BUILD_LOG.md)
 
 ## The problem
@@ -122,8 +122,9 @@ GET  /v1/wellknown/search?q=
   it can be listed and claimed in the index itself.
 - **Sandcovery:** probing an unvetted server means connecting to it.
   `horkos probe <https://server/mcp>` does that inside a short-lived
-  Sandcovery sandbox with egress allowlisted to the server's host, prints
-  the tool fingerprints, and destroys the sandbox. Nothing unvetted touches
+  Sandcovery sandbox, egress allowlisted to the server's host where the
+  capacity supports it (trial capacity falls back to a plain sandbox),
+  prints the tool fingerprints, and destroys the sandbox. Nothing unvetted touches
   your machine.
 - **OpenAI** (optional): with `OPENAI_API_KEY` set, the plain-English card
   uses `gpt-4o-mini` with the tool text wrapped as untrusted data. Without
@@ -147,7 +148,7 @@ GET  /v1/wellknown/search?q=
 
 ```bash
 npm install
-npm test          # 25 tests: core, registry, gateway end to end
+npm test          # 30 tests: core, registry, gateway end to end
 npm run typecheck
 npm run registry  # registry on :8787 (DEMO_SEED=1 for labelled demo data)
 ```
