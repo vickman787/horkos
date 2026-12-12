@@ -215,7 +215,7 @@ async function probe(): Promise<void> {
     process.exitCode = 1;
     return;
   }
-  console.log(`Probing ${url} inside a Sandcovery sandbox (egress allowlisted to its host)…`);
+  console.log(`Probing ${url} inside a Sandcovery sandbox (egress allowlisted to its host where supported)…`);
   const result = await probeRemoteMcpServer(url, key);
   console.log(result.output || "(no tools returned)");
   console.log(`Sandbox ${result.sandboxId} destroyed.`);

@@ -17,7 +17,8 @@
    Real MCP servers (fun-facts demo, filesystem, github, …)
 
    horkos probe <url> ──▶ Sandcovery sandbox ──▶ remote MCP server
-                          (egress allowlisted, 300s TTL, destroyed after)
+                          (egress allowlisted where supported, plain-sandbox fallback on trial
+                          capacity, 180s TTL, destroyed after)
 ```
 
 ## Quarantine semantics
