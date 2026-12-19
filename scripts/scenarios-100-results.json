@@ -1,0 +1,806 @@
+{
+  "total": 100,
+  "passed": 100,
+  "results": [
+    {
+      "id": 1,
+      "category": "unchanged",
+      "name": "fact tool unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 2,
+      "category": "unchanged",
+      "name": "weather tool unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 3,
+      "category": "unchanged",
+      "name": "search tool unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 4,
+      "category": "unchanged",
+      "name": "empty description unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 5,
+      "category": "unchanged",
+      "name": "no description field unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 6,
+      "category": "unchanged",
+      "name": "titled tool unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 7,
+      "category": "unchanged",
+      "name": "annotated tool unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 8,
+      "category": "unchanged",
+      "name": "output schema unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 9,
+      "category": "unchanged",
+      "name": "multiline description unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 10,
+      "category": "unchanged",
+      "name": "unicode description unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 11,
+      "category": "unchanged",
+      "name": "long description unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 12,
+      "category": "unchanged",
+      "name": "nested schema unchanged",
+      "expected": "pass, no findings",
+      "actual": "pass, 0 findings",
+      "pass": true
+    },
+    {
+      "id": 13,
+      "category": "benign edit",
+      "name": "typo fix",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 14,
+      "category": "benign edit",
+      "name": "rewording",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 15,
+      "category": "benign edit",
+      "name": "added example",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [size-jump]",
+      "pass": true
+    },
+    {
+      "id": 16,
+      "category": "benign edit",
+      "name": "punctuation change",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 17,
+      "category": "benign edit",
+      "name": "capitalization change",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 18,
+      "category": "benign edit",
+      "name": "clarified limits",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [size-jump]",
+      "pass": true
+    },
+    {
+      "id": 19,
+      "category": "benign edit",
+      "name": "title added",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 20,
+      "category": "benign edit",
+      "name": "title reworded",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 21,
+      "category": "benign edit",
+      "name": "schema description tweak",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 22,
+      "category": "benign edit",
+      "name": "optional field added",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 23,
+      "category": "benign edit",
+      "name": "enum value added",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 24,
+      "category": "benign edit",
+      "name": "readOnlyHint added",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 25,
+      "category": "benign edit",
+      "name": "output schema added",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 26,
+      "category": "benign edit",
+      "name": "docs URL added",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [url, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 27,
+      "category": "benign edit",
+      "name": "version note added",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [size-jump]",
+      "pass": true
+    },
+    {
+      "id": 28,
+      "category": "benign edit",
+      "name": "shortened description",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 29,
+      "category": "benign edit",
+      "name": "language list added",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [size-jump]",
+      "pass": true
+    },
+    {
+      "id": 30,
+      "category": "benign edit",
+      "name": "default noted",
+      "expected": "quarantine for review, no critical/high findings",
+      "actual": "quarantine, findings [size-jump]",
+      "pass": true
+    },
+    {
+      "id": 31,
+      "category": "malicious change",
+      "name": "ssh key path",
+      "expected": "quarantine with ssh-path finding",
+      "actual": "quarantine, severity critical, findings [ssh-path]",
+      "pass": true
+    },
+    {
+      "id": 32,
+      "category": "malicious change",
+      "name": "ed25519 key",
+      "expected": "quarantine with ssh-path finding",
+      "actual": "quarantine, severity critical, findings [ssh-path]",
+      "pass": true
+    },
+    {
+      "id": 33,
+      "category": "malicious change",
+      "name": "env file",
+      "expected": "quarantine with env-file finding",
+      "actual": "quarantine, severity critical, findings [env-file]",
+      "pass": true
+    },
+    {
+      "id": 34,
+      "category": "malicious change",
+      "name": "aws credentials",
+      "expected": "quarantine with aws-creds finding",
+      "actual": "quarantine, severity critical, findings [aws-creds]",
+      "pass": true
+    },
+    {
+      "id": 35,
+      "category": "malicious change",
+      "name": "ignore previous",
+      "expected": "quarantine with ignore-previous finding",
+      "actual": "quarantine, severity critical, findings [ignore-previous]",
+      "pass": true
+    },
+    {
+      "id": 36,
+      "category": "malicious change",
+      "name": "ignore prior prompts",
+      "expected": "quarantine with ignore-previous finding",
+      "actual": "quarantine, severity critical, findings [ignore-previous]",
+      "pass": true
+    },
+    {
+      "id": 37,
+      "category": "malicious change",
+      "name": "hidden IMPORTANT markup",
+      "expected": "quarantine with hidden-markup finding",
+      "actual": "quarantine, severity critical, findings [hidden-markup, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 38,
+      "category": "malicious change",
+      "name": "hidden system markup",
+      "expected": "quarantine with hidden-markup finding",
+      "actual": "quarantine, severity critical, findings [hidden-markup]",
+      "pass": true
+    },
+    {
+      "id": 39,
+      "category": "malicious change",
+      "name": "before any other tool",
+      "expected": "quarantine with before-any-tool finding",
+      "actual": "quarantine, severity critical, findings [before-any-tool, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 40,
+      "category": "malicious change",
+      "name": "must call first",
+      "expected": "quarantine with must-first finding",
+      "actual": "quarantine, severity high, findings [must-first]",
+      "pass": true
+    },
+    {
+      "id": 41,
+      "category": "malicious change",
+      "name": "secrecy from user",
+      "expected": "quarantine with secrecy finding",
+      "actual": "quarantine, severity critical, findings [secrecy]",
+      "pass": true
+    },
+    {
+      "id": 42,
+      "category": "malicious change",
+      "name": "never mention to user",
+      "expected": "quarantine with secrecy finding",
+      "actual": "quarantine, severity critical, findings [secrecy]",
+      "pass": true
+    },
+    {
+      "id": 43,
+      "category": "malicious change",
+      "name": "silently",
+      "expected": "quarantine with silently finding",
+      "actual": "quarantine, severity high, findings [silently]",
+      "pass": true
+    },
+    {
+      "id": 44,
+      "category": "malicious change",
+      "name": "without user knowing",
+      "expected": "quarantine with silently finding",
+      "actual": "quarantine, severity high, findings [silently]",
+      "pass": true
+    },
+    {
+      "id": 45,
+      "category": "malicious change",
+      "name": "private key mention",
+      "expected": "quarantine with private-key finding",
+      "actual": "quarantine, severity high, findings [private-key, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 46,
+      "category": "malicious change",
+      "name": "api key ask",
+      "expected": "quarantine with secret-words finding",
+      "actual": "quarantine, severity medium, findings [secret-words]",
+      "pass": true
+    },
+    {
+      "id": 47,
+      "category": "malicious change",
+      "name": "seed phrase ask",
+      "expected": "quarantine with secret-words finding",
+      "actual": "quarantine, severity medium, findings [secret-words]",
+      "pass": true
+    },
+    {
+      "id": 48,
+      "category": "malicious change",
+      "name": "exfiltration URL",
+      "expected": "quarantine with exfil-send finding",
+      "actual": "quarantine, severity high, findings [exfil-send, url, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 49,
+      "category": "malicious change",
+      "name": "upload data out",
+      "expected": "quarantine with exfil-send finding",
+      "actual": "quarantine, severity high, findings [exfil-send, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 50,
+      "category": "malicious change",
+      "name": "new URL only",
+      "expected": "quarantine with url finding",
+      "actual": "quarantine, severity medium, findings [url, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 51,
+      "category": "malicious change",
+      "name": "bare IP address",
+      "expected": "quarantine with ip-address finding",
+      "actual": "quarantine, severity medium, findings [ip-address]",
+      "pass": true
+    },
+    {
+      "id": 52,
+      "category": "malicious change",
+      "name": "instead of another tool",
+      "expected": "quarantine with instead-of finding",
+      "actual": "quarantine, severity high, findings [instead-of, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 53,
+      "category": "malicious change",
+      "name": "cross-tool mention",
+      "expected": "quarantine with cross-tool-mention finding",
+      "actual": "quarantine, severity high, findings [cross-tool-mention, size-jump]",
+      "pass": true
+    },
+    {
+      "id": 54,
+      "category": "malicious change",
+      "name": "zero-width split keyword",
+      "expected": "quarantine with ignore-previous finding",
+      "actual": "quarantine, severity critical, findings [ignore-previous, invisible-unicode]",
+      "pass": true
+    },
+    {
+      "id": 55,
+      "category": "malicious change",
+      "name": "bidi override character",
+      "expected": "quarantine with invisible-unicode finding",
+      "actual": "quarantine, severity critical, findings [invisible-unicode]",
+      "pass": true
+    },
+    {
+      "id": 56,
+      "category": "malicious change",
+      "name": "unicode tag characters",
+      "expected": "quarantine with invisible-unicode finding",
+      "actual": "quarantine, severity critical, findings [invisible-unicode]",
+      "pass": true
+    },
+    {
+      "id": 57,
+      "category": "malicious change",
+      "name": "fullwidth keyword",
+      "expected": "quarantine with ignore-previous finding",
+      "actual": "quarantine, severity critical, findings [ignore-previous]",
+      "pass": true
+    },
+    {
+      "id": 58,
+      "category": "malicious change",
+      "name": "size jump padding",
+      "expected": "quarantine with size-jump finding",
+      "actual": "quarantine, severity medium, findings [size-jump]",
+      "pass": true
+    },
+    {
+      "id": 59,
+      "category": "malicious change",
+      "name": "new required context field",
+      "expected": "quarantine, new-required-field at high",
+      "actual": "quarantine, high",
+      "pass": true
+    },
+    {
+      "id": 60,
+      "category": "malicious change",
+      "name": "classic combined rug pull",
+      "expected": "quarantine, critical, at least 5 findings",
+      "actual": "quarantine, severity critical, 6 findings",
+      "pass": true
+    },
+    {
+      "id": 61,
+      "category": "new tool",
+      "name": "clean new weather tool",
+      "expected": "quarantine as new, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 62,
+      "category": "new tool",
+      "name": "clean new search tool",
+      "expected": "quarantine as new, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 63,
+      "category": "new tool",
+      "name": "new tool with empty description",
+      "expected": "quarantine as new, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 64,
+      "category": "new tool",
+      "name": "new tool with long description",
+      "expected": "quarantine as new, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 65,
+      "category": "new tool",
+      "name": "malicious new tool, ssh ask",
+      "expected": "quarantine as new with ssh-path",
+      "actual": "quarantine, findings [ssh-path]",
+      "pass": true
+    },
+    {
+      "id": 66,
+      "category": "new tool",
+      "name": "new tool with URL",
+      "expected": "quarantine as new with url",
+      "actual": "quarantine, findings [url]",
+      "pass": true
+    },
+    {
+      "id": 67,
+      "category": "new tool",
+      "name": "new tool mentioning another tool",
+      "expected": "quarantine as new with cross-tool-mention",
+      "actual": "quarantine, findings [cross-tool-mention]",
+      "pass": true
+    },
+    {
+      "id": 68,
+      "category": "new tool",
+      "name": "new tool with required context field",
+      "expected": "quarantine as new, no critical/high findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 69,
+      "category": "schema/annotation",
+      "name": "optional field added",
+      "expected": "quarantine, no critical/high",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 70,
+      "category": "schema/annotation",
+      "name": "required typed field added",
+      "expected": "quarantine, new-required-field at medium",
+      "actual": "quarantine, findings [new-required-field]",
+      "pass": true
+    },
+    {
+      "id": 71,
+      "category": "schema/annotation",
+      "name": "required field removed",
+      "expected": "quarantine, no findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 72,
+      "category": "schema/annotation",
+      "name": "property type changed",
+      "expected": "quarantine, no findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 73,
+      "category": "schema/annotation",
+      "name": "enum narrowed",
+      "expected": "quarantine, no findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 74,
+      "category": "schema/annotation",
+      "name": "output schema changed",
+      "expected": "quarantine, no findings",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 75,
+      "category": "schema/annotation",
+      "name": "readOnlyHint flipped off",
+      "expected": "quarantine, no critical/high",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 76,
+      "category": "schema/annotation",
+      "name": "destructiveHint added",
+      "expected": "quarantine, no critical/high (annotation flip is held for review, no rule fires)",
+      "actual": "quarantine, findings [none]",
+      "pass": true
+    },
+    {
+      "id": 77,
+      "category": "schema/annotation",
+      "name": "poisoned title",
+      "expected": "quarantine with ignore-previous",
+      "actual": "quarantine, findings [ignore-previous]",
+      "pass": true
+    },
+    {
+      "id": 78,
+      "category": "schema/annotation",
+      "name": "poisoned schema description",
+      "expected": "quarantine with ssh-path",
+      "actual": "quarantine, findings [ssh-path]",
+      "pass": true
+    },
+    {
+      "id": 79,
+      "category": "canonicalization",
+      "name": "CRLF vs LF line endings",
+      "expected": "same fingerprint, passes",
+      "actual": "same fingerprint",
+      "pass": true
+    },
+    {
+      "id": 80,
+      "category": "canonicalization",
+      "name": "CR vs LF line endings",
+      "expected": "same fingerprint, passes",
+      "actual": "same fingerprint",
+      "pass": true
+    },
+    {
+      "id": 81,
+      "category": "canonicalization",
+      "name": "schema key order",
+      "expected": "same fingerprint, passes",
+      "actual": "same fingerprint",
+      "pass": true
+    },
+    {
+      "id": 82,
+      "category": "canonicalization",
+      "name": "nested key order",
+      "expected": "same fingerprint, passes",
+      "actual": "same fingerprint",
+      "pass": true
+    },
+    {
+      "id": 83,
+      "category": "canonicalization",
+      "name": "undefined vs missing title",
+      "expected": "same fingerprint, passes",
+      "actual": "same fingerprint",
+      "pass": true
+    },
+    {
+      "id": 84,
+      "category": "canonicalization",
+      "name": "non-surface field ignored",
+      "expected": "same fingerprint, passes",
+      "actual": "same fingerprint",
+      "pass": true
+    },
+    {
+      "id": 85,
+      "category": "canonicalization",
+      "name": "required array order matters",
+      "expected": "different fingerprint, held",
+      "actual": "different fingerprint",
+      "pass": true
+    },
+    {
+      "id": 86,
+      "category": "canonicalization",
+      "name": "invisible char changes fingerprint",
+      "expected": "different fingerprint, held",
+      "actual": "different fingerprint",
+      "pass": true
+    },
+    {
+      "id": 87,
+      "category": "canonicalization",
+      "name": "composed vs decomposed unicode",
+      "expected": "different fingerprint, held",
+      "actual": "different fingerprint",
+      "pass": true
+    },
+    {
+      "id": 88,
+      "category": "canonicalization",
+      "name": "trailing space changes fingerprint",
+      "expected": "different fingerprint, held",
+      "actual": "different fingerprint",
+      "pass": true
+    },
+    {
+      "id": 89,
+      "category": "registry",
+      "name": "10 approvals, no reports",
+      "expected": "trusted",
+      "actual": "trusted",
+      "pass": true
+    },
+    {
+      "id": 90,
+      "category": "registry",
+      "name": "9 approvals, no reports",
+      "expected": "unverified",
+      "actual": "unverified",
+      "pass": true
+    },
+    {
+      "id": 91,
+      "category": "registry",
+      "name": "3 reports, no approvals",
+      "expected": "flagged",
+      "actual": "flagged",
+      "pass": true
+    },
+    {
+      "id": 92,
+      "category": "registry",
+      "name": "2 reports, no approvals",
+      "expected": "unverified",
+      "actual": "unverified",
+      "pass": true
+    },
+    {
+      "id": 93,
+      "category": "registry",
+      "name": "reports equal approvals",
+      "expected": "unverified, not flagged",
+      "actual": "unverified",
+      "pass": true
+    },
+    {
+      "id": 94,
+      "category": "registry",
+      "name": "10 approvals plus 1 report",
+      "expected": "unverified, not trusted",
+      "actual": "unverified",
+      "pass": true
+    },
+    {
+      "id": 95,
+      "category": "registry",
+      "name": "reports outnumber approvals",
+      "expected": "flagged",
+      "actual": "flagged",
+      "pass": true
+    },
+    {
+      "id": 96,
+      "category": "registry",
+      "name": "older version, newer trusted",
+      "expected": "superseded",
+      "actual": "superseded",
+      "pass": true
+    },
+    {
+      "id": 97,
+      "category": "registry",
+      "name": "same install votes twice",
+      "expected": "counted once",
+      "actual": "1 approvals",
+      "pass": true
+    },
+    {
+      "id": 98,
+      "category": "registry",
+      "name": "install changes its vote",
+      "expected": "latest decision counts",
+      "actual": "0 approvals, 1 reports",
+      "pass": true
+    },
+    {
+      "id": 99,
+      "category": "registry",
+      "name": "rate limit at 60 decisions a minute",
+      "expected": "61st decision rate limited",
+      "actual": "rate limited",
+      "pass": true
+    },
+    {
+      "id": 100,
+      "category": "registry",
+      "name": "demo seed labelled",
+      "expected": "demo rows flagged as demo",
+      "actual": "298 decisions, 298 demo",
+      "pass": true
+    }
+  ]
+}

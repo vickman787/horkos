@@ -129,6 +129,42 @@ time. Horkos is built around the two moments those checks miss.
 | Demo video | **1:54**, narrated with captions, recorded from the real product |
 | Packages | 4 npm workspaces: core, gateway, registry, ui, Node ≥ 22.5, no compile step |
 
+### 100-scenario feedback
+
+A synthetic feedback run, 100 deterministic scenarios exercising the real
+code paths (`fingerprintTool`, `analyzeChange`, `severityOf` and the
+registry store), not real users or real servers. Each scenario states its
+expected outcome first, then runs: an unchanged fingerprint must pass, any
+changed or new tool must be held for human review, and malicious changes
+must carry the named detection finding. Run it yourself with
+`npm run scenarios`, full per-scenario results in
+[`scripts/scenarios-100-results.json`](scripts/scenarios-100-results.json).
+
+| Scenario group | As expected |
+|---|---|
+| Unchanged tools pass untouched | 12/12 |
+| Benign edits held for review, no critical or high findings | 18/18 |
+| Malicious changes held with the named finding (ssh key asks, ignore-previous, secrecy, exfiltration, invisible and bidi Unicode, fullwidth keywords, cross-tool mentions, size jumps, new required fields, the classic combined rug pull) | 30/30 |
+| New tools held as new | 8/8 |
+| Schema and annotation changes held | 10/10 |
+| Canonicalization stability (line endings and key order stable, invisible characters and array order change the fingerprint) | 10/10 |
+| Registry thresholds, vote dedupe, vote change, rate limit, demo labelling | 12/12 |
+| **Total** | **100/100 as expected** |
+
+What the run surfaced, stated plainly. No scenario missed its expected
+outcome and no bug was found, but three friction points are real. Every
+benign edit, typo fixes included, is held for a human, 18 of 18: that is
+the design, the fingerprint is the gate, but it is a review burden a busy
+team will feel. Two changes are held with no warning attached, a
+`destructiveHint` annotation flip and a brand-new tool that arrives with a
+required free-form `context` field, because the rules compare against an
+approved version and neither case has one to compare against in the way
+that matters. And fields outside the fingerprinted surface, a `version`
+field for example, can change without the fingerprint moving, which is
+deliberate, the surface is what the agent reads, but worth knowing.
+Synthetic scenarios prove the gate and the signals behave as designed,
+they do not prove real-world detection rates against attackers who adapt.
+
 ### Check it yourself in 90 seconds
 
 1. Open the [live registry search](https://horkos.verdiktlabs.site/registry?q=fun-facts-mcp)
