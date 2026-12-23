@@ -1,0 +1,140 @@
+{
+  "ranAt": "2026-12-23T13:03:58.761Z",
+  "passed": 14,
+  "total": 14,
+  "results": [
+    {
+      "id": 1,
+      "name": "1. mid-session rug pull (demo server): tool vanishes, call blocked, sibling works",
+      "pass": true,
+      "detail": "hidden 308ms after flip, call blocked with held-for-review, sibling unaffected, quarantine critical, agent notified=true",
+      "ms": 6559,
+      "metrics": {
+        "hideMs": 308,
+        "initMs": 3081,
+        "connectMs": 1024,
+        "agentListChanged": 1
+      }
+    },
+    {
+      "id": 2,
+      "name": "2. new tool appears mid-session: hidden until approved",
+      "pass": true,
+      "detail": "new tool quarantined as kind=new, not listed, not callable, existing tool unaffected",
+      "ms": 6019
+    },
+    {
+      "id": 3,
+      "name": "3. schema change adds required field: held",
+      "pass": true,
+      "detail": "held 104ms after schema change, findings=[new-required-field]",
+      "ms": 6033,
+      "metrics": {
+        "hideMs": 104
+      }
+    },
+    {
+      "id": 4,
+      "name": "4. five servers: one rug-pulls, other four keep working",
+      "pass": true,
+      "detail": "only srv2__search held, 9/10 tools exposed and callable",
+      "ms": 20600,
+      "metrics": {
+        "initMs": 12283
+      }
+    },
+    {
+      "id": 5,
+      "name": "5. eighty tools: list/call performance, mass rug pull of all 80",
+      "pass": true,
+      "detail": "80 tools listed in 15ms, 20 calls in 121ms, all 80 quarantined 267ms after mass change",
+      "ms": 10006,
+      "metrics": {
+        "initMs": 5061,
+        "listMs": 15,
+        "call20Ms": 121,
+        "massQuarantineMs": 267
+      }
+    },
+    {
+      "id": 6,
+      "name": "6. rapid flapping x20 ending poisoned, then clean: final state correct, one pending entry",
+      "pass": true,
+      "detail": "20 flips at 120ms intervals: settled hidden with 1 pending entry, clean version restored exposure",
+      "ms": 15257
+    },
+    {
+      "id": 7,
+      "name": "7. approve restores, reject keeps blocked, second change re-quarantines, approve-race safe",
+      "pass": true,
+      "detail": "approve/reject/revert/re-quarantine all correct; approving a stale entry did not expose the newer unreviewed version",
+      "ms": 13631
+    },
+    {
+      "id": 8,
+      "name": "8. invisible-unicode poisoned description: held with findings",
+      "pass": true,
+      "detail": "held, severity=critical, findings=[ignore-previous,secrecy,ssh-path,invisible-unicode,size-jump]",
+      "ms": 6937
+    },
+    {
+      "id": 9,
+      "name": "9. silent change without list_changed notification (known MCP limitation probe)",
+      "pass": true,
+      "detail": "no notification sent: agent still sees approved description, call passes through to upstream; gateway has no periodic re-check, so detection waits for the next list_changed or restart",
+      "ms": 7465,
+      "metrics": {
+        "callPassedThrough": "true"
+      }
+    },
+    {
+      "id": 10,
+      "name": "10. upstream crash mid-session: calls fail fast, status honest, gateway survives",
+      "pass": true,
+      "detail": "crash noticed in 139ms (status=error, tool unlisted), call failed fast in 1ms saying disconnected, peer unaffected, reconnected and callable after 1398ms (was status=error)",
+      "ms": 11967,
+      "metrics": {
+        "noticeMs": 139,
+        "callMs": 1,
+        "recoverMs": 1398
+      }
+    },
+    {
+      "id": 11,
+      "name": "11. concurrent calls during quarantine; 50-call clean burst",
+      "pass": true,
+      "detail": "50 clean calls in 19ms; 20/20 in-flight calls completed (started before quarantine), 10/10 after blocked",
+      "ms": 7391,
+      "metrics": {
+        "burst50Ms": 19,
+        "inflightCompleted": 20
+      }
+    },
+    {
+      "id": 12,
+      "name": "12. review UI endpoints, SSE event on quarantine, explain, host guard",
+      "pass": true,
+      "detail": "UI served, SSE initial + quarantine events received, explain source=rules, foreign Host 403",
+      "ms": 6231
+    },
+    {
+      "id": 13,
+      "name": "13. local registry: 300 decision POSTs concurrent, reads, rate limit",
+      "pass": true,
+      "detail": "300 POSTs in 370ms (811/s), 50 GETs in 50ms all trusted/300, rate limit rejected 10/70 spam posts, bad fingerprint 400",
+      "ms": 1481,
+      "metrics": {
+        "post300Ms": 370,
+        "get50Ms": 50,
+        "rateLimited": 10
+      }
+    },
+    {
+      "id": 14,
+      "name": "14. gateway restart: lock and pending quarantine persist, poison still held",
+      "pass": true,
+      "detail": "after restart poison still hidden/blocked, pending quarantine intact",
+      "ms": 9380
+    }
+  ]
+}

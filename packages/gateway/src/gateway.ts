@@ -32,12 +32,17 @@ export interface UpstreamState {
 
 type Listener = (event: string) => void;
 
+const MAX_RECONNECT_ATTEMPTS = 5;
+
 export class HorkosGateway {
   readonly store: GatewayStore;
   readonly lock: Lockfile;
   readonly registry: RegistryClient;
   upstreams = new Map<string, UpstreamState>();
   private listeners = new Set<Listener>();
+  private closing = false;
+  private reconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private reconnectAttempts = new Map<string, number>();
 
   constructor(readonly config: HorkosConfig) {
     this.lock = loadLockfile(config.lockfile);
@@ -76,7 +81,7 @@ export class HorkosGateway {
     await Promise.all([...this.upstreams.keys()].map((name) => this.connect(name)));
   }
 
-  async connect(name: string): Promise<void> {
+  async connect(name: string, isReconnect = false): Promise<void> {
     const state = this.upstreams.get(name)!;
     const upstream = this.config.servers[name];
     try {
@@ -92,9 +97,17 @@ export class HorkosGateway {
         this.store.log(name, null, "list_changed", "Server announced a tool list change");
         await this.refresh(name);
       });
+      // An upstream that dies mid-session must not keep reporting
+      // "connected" with its tools exposed: mark it errored, hide its
+      // tools from the agent, tell the agent, and try to reconnect.
+      client.onclose = () => this.handleDisconnect(name, client, "connection closed");
+      client.onerror = (err) => {
+        this.store.log(name, null, "upstream_error", err.message);
+      };
       await client.connect(transport);
       state.client = client;
       state.status = "connected";
+      state.error = undefined;
       state.instructionsFingerprint = fingerprintInstructions(client.getInstructions());
       const lockedInstructions = this.lock.servers[name]?.instructionsFingerprint;
       if (
@@ -108,12 +121,59 @@ export class HorkosGateway {
         );
       }
       await this.refresh(name);
+      if (state.status === "connected") this.reconnectAttempts.delete(name);
     } catch (err) {
+      state.client = null;
       state.status = "error";
       state.error = err instanceof Error ? err.message : String(err);
+      state.exposed = new Set();
       this.store.log(name, null, "connect_error", state.error);
-      this.emit("state");
+      this.emit("tools_changed");
+      if (isReconnect) this.scheduleReconnect(name);
     }
+  }
+
+  /**
+   * The upstream process died or its transport closed after a successful
+   * connect. Clear its exposed tools so the agent stops seeing tools that
+   * will only error, report the honest status, and reconnect with backoff.
+   * Reconnected tools go through the same fingerprint check as always, so
+   * a server that comes back changed is quarantined, not trusted.
+   */
+  private handleDisconnect(name: string, client: Client, reason: string): void {
+    const state = this.upstreams.get(name);
+    if (!state || this.closing || state.client !== client) return;
+    state.client = null;
+    state.status = "error";
+    state.error = `Upstream disconnected (${reason})`;
+    state.exposed = new Set();
+    this.store.log(name, null, "disconnected", `${name} disconnected, its tools are hidden until it reconnects`);
+    this.emit("tools_changed");
+    this.scheduleReconnect(name);
+  }
+
+  private scheduleReconnect(name: string): void {
+    if (this.closing || this.reconnectTimers.has(name)) return;
+    const attempts = (this.reconnectAttempts.get(name) ?? 0) + 1;
+    if (attempts > MAX_RECONNECT_ATTEMPTS) {
+      const state = this.upstreams.get(name);
+      if (state) {
+        state.error = `Upstream disconnected, gave up reconnecting after ${MAX_RECONNECT_ATTEMPTS} attempts`;
+      }
+      this.store.log(name, null, "reconnect_gave_up", `${name} did not come back after ${MAX_RECONNECT_ATTEMPTS} attempts`);
+      this.emit("state");
+      return;
+    }
+    this.reconnectAttempts.set(name, attempts);
+    const delayMs = 1000 * 2 ** (attempts - 1);
+    const timer = setTimeout(() => {
+      this.reconnectTimers.delete(name);
+      if (this.closing) return;
+      this.store.log(name, null, "reconnecting", `${name} reconnect attempt ${attempts} of ${MAX_RECONNECT_ATTEMPTS}`);
+      void this.connect(name, true);
+    }, delayMs);
+    timer.unref?.();
+    this.reconnectTimers.set(name, timer);
   }
 
   /**
@@ -124,13 +184,19 @@ export class HorkosGateway {
   async refresh(name: string): Promise<void> {
     const state = this.upstreams.get(name)!;
     if (!state.client) return;
+    const client = state.client;
     const tools: ToolDef[] = [];
     let cursor: string | undefined;
-    do {
-      const page = await state.client.listTools(cursor ? { cursor } : undefined);
-      tools.push(...(page.tools as ToolDef[]));
-      cursor = page.nextCursor;
-    } while (cursor);
+    try {
+      do {
+        const page = await client.listTools(cursor ? { cursor } : undefined);
+        tools.push(...(page.tools as ToolDef[]));
+        cursor = page.nextCursor;
+      } while (cursor);
+    } catch (err) {
+      this.handleDisconnect(name, client, err instanceof Error ? err.message : String(err));
+      return;
+    }
     const incoming = new Map<string, ToolDef>();
     for (const tool of tools) incoming.set(tool.name, tool as ToolDef);
 
@@ -237,12 +303,16 @@ export class HorkosGateway {
     const tool = namespaced.slice(sep + 2);
     const state = this.upstreams.get(server);
     if (!state) throw new Error(`Unknown server: ${server}`);
+    if (!state.client || state.status !== "connected") {
+      throw new Error(
+        `Server ${server} is disconnected${state.error ? ` (${state.error})` : ""}. Horkos is reconnecting it; try again shortly.`,
+      );
+    }
     if (!state.exposed.has(tool)) {
       throw new Error(
         `Tool held for review by Horkos: ${server} / ${tool} changed since it was approved and is hidden from the agent until a human decides. Review it at http://localhost:${this.config.ui_port}`,
       );
     }
-    if (!state.client) throw new Error(`Server ${server} is not connected`);
     return state.client.callTool({ name: tool, arguments: args });
   }
 
@@ -275,6 +345,9 @@ export class HorkosGateway {
   }
 
   async close(): Promise<void> {
+    this.closing = true;
+    for (const timer of this.reconnectTimers.values()) clearTimeout(timer);
+    this.reconnectTimers.clear();
     for (const state of this.upstreams.values()) {
       try {
         await state.client?.close();

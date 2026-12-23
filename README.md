@@ -3,7 +3,7 @@
 # Horkos
 
 [![Agent Stack 48](https://img.shields.io/badge/Agent%20Stack%2048-Tools%20%26%20Toolkits%20%2B%20Human%2BTech-f5b640)](#for-the-judges)
-[![tests](https://img.shields.io/badge/tests-30%20passing-1f7a4d)](#measured)
+[![tests](https://img.shields.io/badge/tests-31%20passing-1f7a4d)](#measured)
 [![license](https://img.shields.io/badge/license-MIT-141413)](LICENSE)
 [![live registry](https://img.shields.io/badge/live%20registry-horkos.verdiktlabs.site-141413)](https://horkos.verdiktlabs.site)
 [![Wellknown: live](https://wellknown.network/agents/verdikt-labs-horkos/badge.svg)](https://wellknown.network/agents/verdikt-labs-horkos)
@@ -121,7 +121,7 @@ time. Horkos is built around the two moments those checks miss.
 
 | What | Measured |
 |---|---|
-| Tests | **30 of 30 passing**, core, registry and gateway end to end (`npm test`) |
+| Tests | **31 of 31 passing**, core, registry and gateway end to end (`npm test`) |
 | Live registry | **1 server, 3 fingerprints, 298 decisions**, all 298 labelled demo in the API and on the page ([healthz](https://horkos.verdiktlabs.site/healthz)) |
 | Demo registry search | fun-facts-mcp: 2 tools, **286 approvals, 12 reports**, returned with `"demo": true` |
 | Sandcovery probe, live run | **9 tools** fingerprinted inside the sandbox, **identical** to local fingerprints, sandbox destroyed after |
@@ -165,6 +165,51 @@ deliberate, the surface is what the agent reads, but worth knowing.
 Synthetic scenarios prove the gate and the signals behave as designed,
 they do not prove real-world detection rates against attackers who adapt.
 
+### Gateway stress test
+
+Beyond the synthetic scenarios, a stress harness attacks the real gateway
+in a live session: it spawns the gateway CLI and real upstream MCP
+servers, locks their tools with `horkos init`, connects as an agent
+would, then rug-pulls, flaps, crashes and floods it. Run it with
+`npm run stress` (about two minutes, local registry only, nothing touches
+production), full results in
+[`scripts/stress-gateway-results.json`](scripts/stress-gateway-results.json).
+
+**14 of 14 cases pass.** Highlights from the latest run: a mid-session
+rug pull was hidden from the agent 308ms after the flip with calls
+blocked and the sibling tool unaffected; a schema-only change was held in
+104ms; with five servers connected, one rug-pulled and the other nine
+tools stayed callable; all 80 tools of a mass rug pull were quarantined
+267ms after the change, none left exposed; 20 clean-to-poisoned flips at
+120ms intervals settled hidden with exactly one pending review entry;
+approving a stale entry did not expose a newer unreviewed version; 50
+concurrent clean calls finished in 19ms and every call after quarantine
+was blocked; the local registry took 300 decision posts in 370ms with the
+rate limit holding; and after a gateway restart the lock and pending
+quarantine persisted with the poison still held.
+
+The first run found a real bug, 13 of 14: an upstream that crashed
+mid-session was never noticed, so it kept reporting `connected` with its
+tools exposed and there was no reconnect. That is fixed. The gateway now
+listens for the upstream connection closing, marks the server errored,
+hides its tools from the agent and notifies it, fails calls fast with a
+clear disconnected error, and reconnects with backoff (up to 5 attempts,
+1s doubling to 16s). Reconnected tools go through the same fingerprint
+check as always, so a server that comes back changed is quarantined, not
+trusted. In the re-run the crash was noticed in 139ms, the call failed in
+1ms, the peer server was unaffected, and the crashed server was
+reconnected and callable after about 1.4 seconds. A regression test
+covers this in `packages/gateway/test/crash.test.ts`.
+
+One limitation the stress test confirms, stated plainly: if a server
+changes a tool silently, without sending the MCP `list_changed`
+notification, the agent still only ever sees the approved description,
+because the gateway serves its locked copy, but calls pass through to the
+upstream and detection waits for the next notification or a restart.
+There is no periodic re-check yet. And no gateway can stop a server
+changing what its tool *does* behind an unchanged description, Horkos
+pins what the agent reads, which is where rug pulls live.
+
 ### Check it yourself in 90 seconds
 
 1. Open the [live registry search](https://horkos.verdiktlabs.site/registry?q=fun-facts-mcp)
@@ -176,7 +221,7 @@ they do not prove real-world detection rates against attackers who adapt.
    open http://localhost:7700, press **Simulate rug pull**, and watch the
    changed tool get quarantined while the other tool keeps working. Retry
    the blocked tool, then keep it blocked and report it.
-3. Run `npm test` and watch the end-to-end rug pull pass, 30 of 30.
+3. Run `npm test` and watch the end-to-end rug pull pass, 31 of 31.
 
 ### For the judges
 
@@ -186,7 +231,7 @@ they do not prove real-world detection rates against attackers who adapt.
 | **Human+Tech:** the person keeps the decision | The machine holds the line, the human decides: review UI with diff, warnings, registry counts and a plain-English card, approve or keep blocked and report. [The review screenshot above](#horkos), [How it works](#how-it-works) |
 | **Wellknown:** best use of the index | Enrichment over their MCP server with timeout, cache and index-count fallback, plus Horkos listed, claimed and verified in the index itself. [Sponsor features](#sponsor-features-it-uses) |
 | **Sandcovery:** real sandbox use | The probe fingerprints an unvetted server inside a disposable sandbox, proven live on Wellknown's server with fingerprints matching local, egress limitation stated plainly. [What the evidence shows](#what-the-evidence-shows) |
-| **Craft:** tests, honesty, documentation | 30 tests including a live mid-session rug pull, demo data labelled everywhere it appears, limitations stated below, and a build log recording what was built when, inside the window. [docs/BUILD_LOG.md](docs/BUILD_LOG.md) |
+| **Craft:** tests, honesty, documentation | 31 tests including a live mid-session rug pull and an upstream-crash reconnect, demo data labelled everywhere it appears, limitations stated below, and a build log recording what was built when, inside the window. [docs/BUILD_LOG.md](docs/BUILD_LOG.md) |
 
 ## The problem
 
@@ -299,7 +344,7 @@ GET  /v1/wellknown/search?q=
 
 ```bash
 npm install
-npm test          # 30 tests: core, registry, gateway end to end
+npm test          # 31 tests: core, registry, gateway end to end
 npm run typecheck
 npm run registry  # registry on :8787 (DEMO_SEED=1 for labelled demo data)
 ```

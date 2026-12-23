@@ -18,7 +18,8 @@
     "registry": "tsx packages/registry/src/server.ts",
     "demo:gateway": "tsx packages/gateway/src/cli.ts start --config demo/horkos.config.json",
     "demo": "tsx packages/gateway/src/cli.ts init --config demo/horkos.config.json && HORKOS_DEMO=1 tsx packages/gateway/src/cli.ts start --config demo/horkos.config.json",
-    "scenarios": "tsx scripts/scenarios-100.ts"
+    "scenarios": "tsx scripts/scenarios-100.ts",
+    "stress": "tsx scripts/stress-gateway.ts"
   },
   "engines": {
     "node": ">=22.5"
